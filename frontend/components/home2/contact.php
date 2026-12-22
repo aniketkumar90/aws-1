@@ -3,7 +3,7 @@
  * Home V2 - Get a Quote / Contact Section Component
  */
 ?>
-<section id="get-a-quote" class="w-full bg-gradient-to-b from-slate-950 via-[#070d1f] to-slate-950 text-white py-16 sm:py-24 relative overflow-hidden">
+<section id="get-a-quote" class="w-full bg-gradient-to-b from-slate-950 via-[#070d1f] to-slate-950 text-white py-10 sm:py-16 relative overflow-hidden">
     <!-- Subtle Premium Ambient Glows -->
     <div class="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-sky-500/15 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 left-0 w-96 h-96 rounded-full bg-blue-600/15 blur-3xl"></div>

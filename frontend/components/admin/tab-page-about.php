@@ -33,31 +33,7 @@ $office    = $aboutPageData['office'] ?? [];
     </div>
 
     <!-- Hero Banner -->
-    <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-4">
-        <h3 class="text-sm font-bold text-white">Hero Banner</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="md:col-span-2">
-                <label class="block text-xs text-slate-400 mb-1.5">Heading</label>
-                <input type="text" name="hero_heading" value="<?= e($hero['heading'] ?? '') ?>"
-                       class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none">
-            </div>
-            <div class="md:col-span-2">
-                <label class="block text-xs text-slate-400 mb-1.5">Subheading</label>
-                <textarea name="hero_subheading" rows="2"
-                          class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none"><?= e($hero['subheading'] ?? '') ?></textarea>
-            </div>
-            <div>
-                <label class="block text-xs text-slate-400 mb-1.5">CTA Text</label>
-                <input type="text" name="hero_cta_text" value="<?= e($hero['ctaText'] ?? '') ?>"
-                       class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-xs text-slate-400 mb-1.5">CTA Link</label>
-                <input type="text" name="hero_cta_url" value="<?= e($hero['ctaUrl'] ?? '#get-a-quote') ?>"
-                       class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none">
-            </div>
-        </div>
-    </div>
+    <?php renderComponent('admin/partial-page-banner', ['hero' => $hero]); ?>
 
     <!-- About Us Intro (3 Paragraphs) -->
     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-3">

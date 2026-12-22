@@ -9,12 +9,12 @@ $services = $servicesData['services'] ?? [];
 $showProducts = $showProducts ?? true;
 $showServices = $showServices ?? true;
 ?>
-<section id="services" class="w-full bg-slate-50 py-14 sm:py-20">
+<section id="services" class="w-full bg-slate-50 py-10 sm:py-14">
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
 
         <!-- Row 1: Our Products (4 Cards) -->
         <?php if ($showProducts && !empty($products)): ?>
-        <div id="product" class="<?= $showServices ? 'mb-16' : '' ?>">
+        <div id="product" class="<?= $showServices ? 'mb-10 sm:mb-12' : '' ?>">
             <div class="mb-9">
                 <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 leading-tight">
                     Our

@@ -3,7 +3,10 @@
         "heading": "Digital Services Built to Grow Your Business",
         "subheading": "From high-converting UI/UX and custom PHP web applications to SEO and cloud optimization, we deliver end-to-end digital solutions.",
         "ctaText": "Get a Free Quote",
-        "ctaUrl": "#get-a-quote"
+        "ctaUrl": "#get-a-quote",
+        "enabled": true,
+        "bgTheme": "sky",
+        "bgImage": ""
     },
     "services": [
         {

@@ -6,10 +6,10 @@
 $data = !empty($industriesData) ? $industriesData : require BACKEND_PATH . '/data/home2-industries.php';
 $industries = $data['industries'] ?? [];
 ?>
-<section id="industries" class="w-full overflow-hidden bg-white py-16 sm:py-24 border-t border-slate-100">
+<section id="industries" class="w-full overflow-hidden bg-white py-10 sm:py-14 border-t border-slate-100">
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
         <!-- Clean Centered Header (No small eyebrow text) -->
-        <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
                 <?= e($data['headingPrefix'] ?? 'Fields We Have') ?>
                 <span class="text-blue-600"><?= e($data['headingHighlight'] ?? 'Worked In') ?></span>

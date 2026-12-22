@@ -20,7 +20,7 @@ $renderPillarIcon = static function (string $icon): string {
     }
 };
 ?>
-<section id="about" class="w-full bg-gradient-to-b from-white to-slate-50/60 py-16 sm:py-24 border-t border-slate-100">
+<section id="about" class="w-full bg-gradient-to-b from-white to-slate-50/60 py-10 sm:py-14 border-t border-slate-100">
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <!-- Left Content: What We Do -->

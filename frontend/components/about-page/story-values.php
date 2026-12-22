@@ -10,8 +10,8 @@ $blocks    = $aboutData['blocks'] ?? [];
 $whyChoose = $aboutData['whyChoose'] ?? [];
 $office    = $aboutData['office'] ?? [];
 ?>
-<section class="relative z-20 -mt-8 sm:-mt-12 w-full bg-white rounded-t-[28px] sm:rounded-t-[40px] shadow-[0_-12px_36px_-8px_rgba(15,23,42,0.10)] pt-14 sm:pt-20 pb-16 sm:pb-24">
-    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 space-y-20 sm:space-y-24">
+<section class="relative z-20 -mt-8 sm:-mt-12 w-full bg-white rounded-t-[28px] sm:rounded-t-[40px] shadow-[0_-12px_36px_-8px_rgba(15,23,42,0.10)] pt-10 sm:pt-14 pb-10 sm:pb-14">
+    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12 sm:space-y-16">
         <!-- About Us Intro (3 Paragraphs) -->
         <?php if (!empty($intro['paragraphs'])): ?>
             <div class="w-full text-center space-y-4">

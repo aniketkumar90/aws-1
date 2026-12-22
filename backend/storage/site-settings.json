@@ -3,5 +3,9 @@
     "metaKeywords": "Addymize, Web Solutions, CRM, HRMS, Web Development, SEO, Digital Marketing",
     "searchConsoleMeta": "",
     "analyticsHeadCode": "",
-    "customBodyCode": ""
+    "customBodyCode": "",
+    "leadNotifyEnabled": false,
+    "smtpEmail": "",
+    "smtpAppPassword": "",
+    "leadNotifyToEmail": "aniketkumar2021ak@gmail.com"
 }

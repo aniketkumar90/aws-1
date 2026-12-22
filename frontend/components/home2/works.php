@@ -21,7 +21,7 @@ $renderTabIcon = static function (string $id): string {
     }
 };
 ?>
-<section id="case-studies" class="w-full bg-white text-slate-900 py-16 sm:py-24 border-t border-slate-100">
+<section id="case-studies" class="w-full bg-white text-slate-900 py-10 sm:py-14 border-t border-slate-100">
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
         <!-- Centered Header -->
         <div class="text-center max-w-2xl mx-auto mb-10">

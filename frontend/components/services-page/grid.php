@@ -6,9 +6,9 @@
  */
 $services = $services ?? [];
 ?>
-<section class="relative z-20 -mt-8 sm:-mt-12 w-full bg-white rounded-t-[28px] sm:rounded-t-[40px] shadow-[0_-12px_36px_-8px_rgba(15,23,42,0.10)] pt-14 sm:pt-16 pb-16">
+<section class="relative z-20 -mt-8 sm:-mt-12 w-full bg-white rounded-t-[28px] sm:rounded-t-[40px] shadow-[0_-12px_36px_-8px_rgba(15,23,42,0.10)] pt-10 sm:pt-12 pb-10 sm:pb-12">
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
                 What We Can Build <span class="text-blue-600">For You</span>
             </h2>

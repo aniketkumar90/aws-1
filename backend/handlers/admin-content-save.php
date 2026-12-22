@@ -3,6 +3,19 @@
  * Admin Content Save Handler (POST)
  */
 
+function applyPageHeroPost(array $hero): array
+{
+    $hero['enabled']    = !empty($_POST['hero_enabled']);
+    $hero['heading']    = trim($_POST['hero_heading'] ?? '');
+    $hero['subheading'] = trim($_POST['hero_subheading'] ?? '');
+    $hero['ctaText']    = trim($_POST['hero_cta_text'] ?? '');
+    $hero['ctaUrl']     = trim($_POST['hero_cta_url'] ?? '#get-a-quote');
+    $hero['bgTheme']    = trim($_POST['hero_bg_theme'] ?? 'sky');
+    $bgUrl              = trim($_POST['hero_bg_url'] ?? '');
+    $hero['bgImage']    = handleAdminImageUpload($_FILES['hero_bg_file'] ?? [], $bgUrl);
+    return $hero;
+}
+
 function processAdminContentPost(array $currentContent): array
 {
     $flashSuccess = '';
@@ -203,10 +216,7 @@ function processAdminContentPost(array $currentContent): array
         }
     } elseif ($section === 'page_products') {
         $productsPage = getProductsPageContent();
-        $productsPage['hero']['heading']    = trim($_POST['hero_heading'] ?? '');
-        $productsPage['hero']['subheading'] = trim($_POST['hero_subheading'] ?? '');
-        $productsPage['hero']['ctaText']    = trim($_POST['hero_cta_text'] ?? '');
-        $productsPage['hero']['ctaUrl']     = trim($_POST['hero_cta_url'] ?? '#get-a-quote');
+        $productsPage['hero'] = applyPageHeroPost($productsPage['hero'] ?? []);
 
         if (!empty($_POST['products']) && is_array($_POST['products'])) {
             $updatedProducts = [];
@@ -302,10 +312,7 @@ function processAdminContentPost(array $currentContent): array
         }
     } elseif ($section === 'page_services') {
         $servicesPage = getServicesPageContent();
-        $servicesPage['hero']['heading']    = trim($_POST['hero_heading'] ?? '');
-        $servicesPage['hero']['subheading'] = trim($_POST['hero_subheading'] ?? '');
-        $servicesPage['hero']['ctaText']    = trim($_POST['hero_cta_text'] ?? '');
-        $servicesPage['hero']['ctaUrl']     = trim($_POST['hero_cta_url'] ?? '#get-a-quote');
+        $servicesPage['hero'] = applyPageHeroPost($servicesPage['hero'] ?? []);
 
         $themeMap = [
             'blue'    => ['theme' => 'bg-blue-50/70 border-blue-200/80 hover:border-blue-400', 'dot' => 'bg-blue-600'],
@@ -401,10 +408,7 @@ function processAdminContentPost(array $currentContent): array
         }
     } elseif ($section === 'page_about') {
         $aboutPage = getAboutPageContent();
-        $aboutPage['hero']['heading']    = trim($_POST['hero_heading'] ?? '');
-        $aboutPage['hero']['subheading'] = trim($_POST['hero_subheading'] ?? '');
-        $aboutPage['hero']['ctaText']    = trim($_POST['hero_cta_text'] ?? '');
-        $aboutPage['hero']['ctaUrl']     = trim($_POST['hero_cta_url'] ?? '#get-a-quote');
+        $aboutPage['hero'] = applyPageHeroPost($aboutPage['hero'] ?? []);
 
         if (!empty($_POST['intro_paragraphs']) && is_array($_POST['intro_paragraphs'])) {
             $aboutPage['intro']['paragraphs'] = array_values(array_filter(array_map('trim', $_POST['intro_paragraphs'])));

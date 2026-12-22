@@ -11,8 +11,8 @@ $technologies = $technologies ?? [];
 $faqs = $faqs ?? [];
 $defaultTechKey = array_key_first($technologies) ?? 'frontend';
 ?>
-<section class="w-full overflow-hidden bg-slate-50 py-16 sm:py-20 border-t border-slate-100">
-    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 space-y-16">
+<section class="w-full overflow-hidden bg-slate-50 py-10 sm:py-14 border-t border-slate-100">
+    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
         <!-- 4-Step Work Process -->
         <div>
             <div class="text-center max-w-2xl mx-auto mb-10">
