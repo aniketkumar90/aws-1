@@ -1,0 +1,62 @@
+{
+    "hero": {
+        "heading": "Building Digital Products & Growth Systems That Scale",
+        "subheading": "Addymize Web Solutions is a Noida-based digital engineering and growth studio helping businesses launch fast websites, custom CRM/HRMS software, and ROI-focused marketing.",
+        "ctaText": "Work With Us",
+        "ctaUrl": "#get-a-quote"
+    },
+    "story": {
+        "heading": "Engineering Simplicity for Modern Businesses",
+        "paragraph1": "Founded with a mission to replace bloated, slow templates with clean, purpose-built software, Addymize partners with startups, SMEs, and enterprises across India and beyond.",
+        "paragraph2": "From modular PHP & Tailwind web applications to ready-to-launch Addymize CRM and HRMS suites, we combine thoughtful UI/UX with reliable engineering and transparent support.",
+        "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1100&q=80",
+        "badgeTitle": "5+ Years",
+        "badgeText": "120+ Digital Projects Delivered"
+    },
+    "values": [
+        {
+            "title": "Clean Engineering",
+            "text": "Modular, fast-loading codebases built for long-term maintainability and security.",
+            "theme": "bg-blue-50/70 border-blue-200/80"
+        },
+        {
+            "title": "Conversion-First UI",
+            "text": "Every layout, form, and call-to-action is designed to turn visitors into leads.",
+            "theme": "bg-emerald-50/70 border-emerald-200/80"
+        },
+        {
+            "title": "Transparent Process",
+            "text": "Clear milestones, honest timelines, and direct communication from day one.",
+            "theme": "bg-amber-50/75 border-amber-200/80"
+        },
+        {
+            "title": "24/7 Ongoing Support",
+            "text": "Dedicated post-launch assistance, updates, and technical maintenance.",
+            "theme": "bg-violet-50/70 border-violet-200/80"
+        }
+    ],
+    "stats": [
+        {
+            "value": "120+",
+            "label": "Projects Delivered"
+        },
+        {
+            "value": "50+",
+            "label": "Happy Clients"
+        },
+        {
+            "value": "2",
+            "label": "Flagship Products"
+        },
+        {
+            "value": "99.9%",
+            "label": "Uptime & Support"
+        }
+    ],
+    "office": {
+        "title": "Registered Office",
+        "address": "B-08 Cabin No-02, Ground Floor, Logix Technova, Plot No-04, Noida, Gautam Buddha Nagar, India",
+        "email": "hello@addymize.com",
+        "phone": "+91 98765 43210"
+    }
+}

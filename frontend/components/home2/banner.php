@@ -44,7 +44,7 @@ $features = $hero['features'] ?? [];
             </div>
 
             <!-- Center Column: 3D Glassmorphic Visual Centerpiece -->
-            <div class="order-2 lg:order-none lg:col-span-5 flex items-center justify-center z-10 my-4 lg:my-0">
+            <div class="order-2 lg:order-none lg:col-span-5 flex items-center justify-center z-10 my-4 lg:my-0 lg:-translate-x-8">
                 <div class="relative w-full max-w-[720px] scale-[1.3] lg:scale-[1.45] flex items-center justify-center">
                     <img
                         src="<?= e($hero['centerImage']) ?>"

@@ -4,42 +4,25 @@
  */
 
 $servicesData = !empty($servicesData) ? $servicesData : require BACKEND_PATH . '/data/home2-services.php';
-$stats = $servicesData['stats'] ?? [];
 $products = $servicesData['products'] ?? [];
 $services = $servicesData['services'] ?? [];
+$showProducts = $showProducts ?? true;
+$showServices = $showServices ?? true;
 ?>
-<section id="services" class="relative z-20 -mt-8 sm:-mt-12 w-full bg-slate-50 rounded-t-[28px] sm:rounded-t-[40px] shadow-[0_-12px_36px_-8px_rgba(15,23,42,0.12)] pt-12 sm:pt-16 pb-14 sm:pb-20">
+<section id="services" class="w-full bg-slate-50 py-14 sm:py-20">
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
-        <!-- Trust Stats Strip -->
-        <?php if (!empty($stats)): ?>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-14">
-                <?php foreach ($stats as $stat): ?>
-                    <div class="rounded-xl bg-gradient-to-b <?= e($stat['bg']) ?> px-5 py-6 text-center">
-                        <p class="text-3xl sm:text-4xl font-bold tracking-tight <?= e($stat['valueColor']) ?>">
-                            <?= e($stat['value']) ?>
-                        </p>
-                        <p class="text-xs sm:text-sm font-semibold text-slate-800 mt-1.5">
-                            <?= e($stat['label']) ?>
-                        </p>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
 
-        <!-- Row 1: Our Products (3 Cards) -->
-        <div id="product" class="mb-14">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                <div>
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 text-[#e2ff3d] text-[11px] font-semibold uppercase tracking-wider mb-3">
-                        Our Products
+        <!-- Row 1: Our Products (4 Cards) -->
+        <?php if ($showProducts && !empty($products)): ?>
+        <div id="product" class="<?= $showServices ? 'mb-16' : '' ?>">
+            <div class="mb-9">
+                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Our
+                    <span class="bg-gradient-to-r from-sky-600 to-cyan-500 bg-clip-text text-transparent">
+                        Digital Products
                     </span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">
-                        Ready-to-Launch Digital Products
-                    </h2>
-                </div>
-                <p class="text-sm text-slate-600 max-w-md">
-                    Scalable software products built to accelerate your business operations from day one.
-                </p>
+                </h2>
+                <div class="mt-3 h-1 w-16 rounded-full bg-gradient-to-r from-sky-500 to-[#e2ff3d]"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -48,21 +31,19 @@ $services = $servicesData['services'] ?? [];
                 <?php endforeach; ?>
             </div>
         </div>
+        <?php endif; ?>
 
-        <!-- Row 2: Our Services (3 Cards) -->
+        <!-- Row 2: Our Services (4 Cards) -->
+        <?php if ($showServices && !empty($services)): ?>
         <div>
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                <div>
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 text-[#e2ff3d] text-[11px] font-semibold uppercase tracking-wider mb-3">
-                        Our Services
+            <div class="mb-9">
+                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Everything You Need to
+                    <span class="bg-gradient-to-r from-rose-600 to-amber-500 bg-clip-text text-transparent">
+                        Launch &amp; Scale
                     </span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900">
-                        Everything You Need to Launch &amp; Scale
-                    </h2>
-                </div>
-                <p class="text-sm text-slate-600 max-w-md">
-                    Clean modular architecture, modern UI/UX, and performance-driven digital solutions tailored for your brand.
-                </p>
+                </h2>
+                <div class="mt-3 h-1 w-16 rounded-full bg-gradient-to-r from-rose-500 to-amber-400"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -71,5 +52,49 @@ $services = $servicesData['services'] ?? [];
                 <?php endforeach; ?>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </section>
+
+<script>
+    (function () {
+        const cards = Array.from(document.querySelectorAll('[data-v2-hover-card]'));
+        if (!cards.length) return;
+
+        let ticking = false;
+
+        function updateActiveCardOnMobile() {
+            ticking = false;
+            if (window.innerWidth >= 1024) {
+                cards.forEach((c) => c.classList.remove('is-inview'));
+                return;
+            }
+
+            const viewportCenter = window.innerHeight * 0.5;
+            const activeBandHalf = window.innerHeight * 0.28;
+
+            cards.forEach((card) => {
+                const rect = card.getBoundingClientRect();
+                const cardCenter = rect.top + rect.height * 0.5;
+                const distFromCenter = Math.abs(cardCenter - viewportCenter);
+
+                if (distFromCenter <= activeBandHalf) {
+                    card.classList.add('is-inview');
+                } else {
+                    card.classList.remove('is-inview');
+                }
+            });
+        }
+
+        function onScrollOrResize() {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(updateActiveCardOnMobile);
+            }
+        }
+
+        updateActiveCardOnMobile();
+        window.addEventListener('scroll', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', onScrollOrResize);
+    })();
+</script>

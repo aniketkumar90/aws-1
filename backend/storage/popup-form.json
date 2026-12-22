@@ -1,0 +1,23 @@
+{
+    "enabled": false,
+    "autoOpenDelay": 5,
+    "badge": "Free Consultation",
+    "heading": "Let's Build Something Great Together",
+    "description": "Share your project requirements and our team will reach out within 24 hours with a tailored roadmap & quote.",
+    "ctaText": "Send Request",
+    "email": "hello@addymize.com",
+    "phone": "+91 98765 43210",
+    "highlights": [
+        "24-Hour Expert Response",
+        "Free Strategy & Quote",
+        "100% Custom Solution"
+    ],
+    "interests": [
+        "Addymize CRM",
+        "Addymize HRMS",
+        "Website Design & Development",
+        "SEO & Digital Marketing",
+        "E-Commerce Solution",
+        "Custom Web App"
+    ]
+}

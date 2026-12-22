@@ -1,0 +1,11 @@
+RewriteEngine On
+
+# Route /admin directly to the Admin Panel (login or dashboard if already logged in)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^admin/?$ index.php?page=admin [L,QSA]
+
+# SEO endpoints: /sitemap.xml, /rss.xml, /robots.txt
+RewriteRule ^sitemap\.xml$ index.php?page=sitemap [L,QSA]
+RewriteRule ^rss\.xml$ index.php?page=rss [L,QSA]
+RewriteRule ^robots\.txt$ index.php?page=robots [L,QSA]

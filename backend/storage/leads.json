@@ -1,0 +1,31 @@
+[
+    {
+        "id": "e533865288a1",
+        "name": "test2",
+        "email": "test@GMAIL.COM",
+        "phone": "1234567890",
+        "interest": "Addymize CRM",
+        "message": "",
+        "created_at": "2026-12-22 11:57:14",
+        "status": "new",
+        "assigned_to": ""
+    },
+    {
+        "id": "f6d9306db60c",
+        "name": "test2",
+        "email": "test@GMAIL.COM",
+        "phone": "1234567890",
+        "interest": "Addymize CRM",
+        "message": "",
+        "created_at": "2026-12-22 11:55:53"
+    },
+    {
+        "id": "accfb85c9998",
+        "name": "TEST1",
+        "email": "test@GMAIL.COM",
+        "phone": "1234567890",
+        "interest": "Addymize CRM",
+        "message": "s",
+        "created_at": "2026-12-22 11:53:57"
+    }
+]
