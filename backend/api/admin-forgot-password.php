@@ -31,32 +31,50 @@ if ($action === 'request_otp') {
         exit;
     }
 
-    if (!isValidAdminEmail($email)) {
-        echo json_encode(['success' => false, 'message' => 'No admin account found with that email.']);
-        exit;
-    }
-
     $settings  = getSiteSettings();
     $smtpEmail = trim((string) ($settings['smtpEmail'] ?? ''));
     $smtpPass  = trim((string) ($settings['smtpAppPassword'] ?? ''));
 
-    // Collect ONLY saved Forgot Password Recovery Emails (fallback to leadNotifyToEmail / smtpEmail if blank)
-    $rawRecipients = trim((string) ($settings['forgotPasswordEmails'] ?? ''));
-    if ($rawRecipients === '') {
-        $rawRecipients = trim((string) ($settings['leadNotifyToEmail'] ?? ''));
-    }
-    if ($rawRecipients === '' && $smtpEmail !== '') {
-        $rawRecipients = $smtpEmail;
-    }
-
-    $recipients = [];
-    foreach (preg_split('/[\s,;]+/', $rawRecipients) ?: [] as $addr) {
-        $addr = trim($addr);
+    // Collect saved Forgot Password Recovery Emails
+    $savedRecovery = [];
+    foreach (preg_split('/[\s,;]+/', trim((string) ($settings['forgotPasswordEmails'] ?? ''))) ?: [] as $addr) {
+        $addr = strtolower(trim($addr));
         if ($addr !== '' && filter_var($addr, FILTER_VALIDATE_EMAIL)) {
-            $recipients[] = $addr;
+            $savedRecovery[] = $addr;
         }
     }
-    $recipients = array_values(array_unique($recipients));
+    $savedRecovery = array_values(array_unique($savedRecovery));
+
+    $isAdminEmail    = isValidAdminEmail($email);
+    $isRecoveryEmail = in_array($email, $savedRecovery, true);
+
+    if (!$isAdminEmail && !$isRecoveryEmail) {
+        echo json_encode(['success' => false, 'message' => 'This email is not registered as an admin or recovery email.']);
+        exit;
+    }
+
+    // Account whose password will actually be reset
+    $targetAdminEmail = $isAdminEmail ? $email : ADMIN_EMAIL;
+
+    // If user typed a specific saved recovery email, send OTP directly to it; otherwise send to all saved recovery emails (or fallback)
+    if ($isRecoveryEmail) {
+        $recipients = [$email];
+    } elseif (!empty($savedRecovery)) {
+        $recipients = $savedRecovery;
+    } else {
+        $rawFallback = trim((string) ($settings['leadNotifyToEmail'] ?? ''));
+        if ($rawFallback === '' && $smtpEmail !== '') {
+            $rawFallback = $smtpEmail;
+        }
+        $recipients = [];
+        foreach (preg_split('/[\s,;]+/', $rawFallback) ?: [] as $addr) {
+            $addr = trim($addr);
+            if ($addr !== '' && filter_var($addr, FILTER_VALIDATE_EMAIL)) {
+                $recipients[] = $addr;
+            }
+        }
+        $recipients = array_values(array_unique($recipients));
+    }
 
     if (empty($recipients)) {
         echo json_encode([
@@ -68,7 +86,7 @@ if ($action === 'request_otp') {
 
     $otp = (string) random_int(100000, 999999);
     $_SESSION['admin_pwd_reset'] = [
-        'email'      => $email,
+        'email'      => $targetAdminEmail,
         'otp_hash'   => password_hash($otp, PASSWORD_DEFAULT),
         'expires_at' => time() + 900, // 15 minutes
         'attempts'   => 0,

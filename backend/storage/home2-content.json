@@ -22,7 +22,7 @@
             "label": "Explore More",
             "href": "#explore"
         },
-        "centerImage": "/frontend/assets/images/hero2-centerpiece-logo3d.png?v=6",
+        "centerImage": "/AWS-1/frontend/assets/images/hero2-centerpiece-logo3d.png?v=6",
         "features": [
             {
                 "number": "001",
@@ -43,7 +43,7 @@
                 "thumb": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80"
             }
         ],
-        "bgTheme": "sky"
+        "bgTheme": "emerald"
     },
     "stats": [
         {
@@ -176,6 +176,135 @@
                 "icon": "brush",
                 "title": "UI/UX Design",
                 "text": "Beautiful and user-friendly designs for better engagement."
+            }
+        ]
+    },
+    "industries": {
+        "eyebrow": "INDUSTRIES WE SERVE",
+        "headingPrefix": "Fields We Have",
+        "headingHighlight": "Worked In",
+        "industries": [
+            {
+                "icon": "building",
+                "title": "Real Estate",
+                "text": "Property listing portals, lead CRMs, and high-converting builder websites.",
+                "cardTheme": "bg-emerald-50/75 border-emerald-200/80 hover:border-emerald-400"
+            },
+            {
+                "icon": "academic",
+                "title": "Education",
+                "text": "LMS platforms, student admission portals, and coaching institute websites.",
+                "cardTheme": "bg-amber-50/80 border-amber-200/80 hover:border-amber-400"
+            },
+            {
+                "icon": "hospitality",
+                "title": "Hospitality",
+                "text": "Hotel booking engines, resort showcases, and restaurant ordering systems.",
+                "cardTheme": "bg-rose-50/80 border-rose-200/80 hover:border-rose-400"
+            },
+            {
+                "icon": "marketing",
+                "title": "Digital Marketing",
+                "text": "SEO-ready landing pages, analytics dashboards, and conversion funnels.",
+                "cardTheme": "bg-green-50/75 border-green-200/80 hover:border-green-400"
+            },
+            {
+                "icon": "health",
+                "title": "Healthcare",
+                "text": "Clinic appointment booking, doctor directories, and patient portals.",
+                "cardTheme": "bg-violet-50/80 border-violet-200/80 hover:border-violet-400"
+            },
+            {
+                "icon": "retail",
+                "title": "E-Commerce & Retail",
+                "text": "Fast online storefronts with inventory sync and seamless checkout.",
+                "cardTheme": "bg-blue-50/80 border-blue-200/80 hover:border-blue-500"
+            },
+            {
+                "icon": "finance",
+                "title": "Finance & FinTech",
+                "text": "Secure client portals, automated invoicing, and KPI reporting tools.",
+                "cardTheme": "bg-fuchsia-50/80 border-fuchsia-200/80 hover:border-fuchsia-400"
+            },
+            {
+                "icon": "travel",
+                "title": "Logistics & Travel",
+                "text": "Fleet tracking dashboards, itinerary builders, and booking platforms.",
+                "cardTheme": "bg-cyan-50/80 border-cyan-200/80 hover:border-cyan-400"
+            }
+        ]
+    },
+    "works": {
+        "eyebrow": "OUR WORKS",
+        "heading": "Case Studies, a selection of successful projects",
+        "categories": [
+            {
+                "id": "crm",
+                "label": "CRM & ERP",
+                "projects": [
+                    {
+                        "title": "Addymize CRM Suite",
+                        "image": "https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    },
+                    {
+                        "title": "HRMS & Payroll Hub",
+                        "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    }
+                ],
+                "peekImage": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                "id": "design",
+                "label": "Design",
+                "projects": [
+                    {
+                        "title": "Luxe Studio UI",
+                        "image": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    },
+                    {
+                        "title": "Ambian Brand Portal",
+                        "image": "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    }
+                ],
+                "peekImage": "https://images.unsplash.com/photo-1545235617-9465d2a55698?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                "id": "development",
+                "label": "Development",
+                "projects": [
+                    {
+                        "title": "FinFlow PHP Platform",
+                        "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    },
+                    {
+                        "title": "CloudSync SaaS App",
+                        "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    }
+                ],
+                "peekImage": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                "id": "marketing",
+                "label": "Digital Marketing",
+                "projects": [
+                    {
+                        "title": "The Ethnic Jewels",
+                        "image": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    },
+                    {
+                        "title": "Ambian Studio",
+                        "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80",
+                        "href": "#case-studies"
+                    }
+                ],
+                "peekImage": "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=600&q=80"
             }
         ]
     }

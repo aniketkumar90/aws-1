@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             id="email"
                             name="email"
                             value="<?= e($emailValue) ?>"
-                            placeholder="addymize@admin.com"
+                            placeholder="Enter your email"
                             required
                             class="w-full rounded-xl bg-neutral-800/90 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#e2ff3d] focus:ring-1 focus:ring-[#e2ff3d] transition-colors"
                         >
@@ -243,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <!-- Step 1: Request OTP -->
                 <div id="fp-step-1" class="space-y-3">
                     <p class="text-xs text-slate-400">Enter your admin email to receive a 6-digit OTP via your configured SMTP Gmail.</p>
-                    <input type="email" id="fp-email" value="addymize@admin.com" placeholder="addymize@admin.com"
+                    <input type="email" id="fp-email" value="" placeholder="Enter your email"
                            class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#e2ff3d] focus:outline-none">
                     <button type="button" id="fp-send-otp-btn"
                             class="w-full py-2.5 rounded-full bg-[#e2ff3d] text-black text-xs font-bold uppercase tracking-wider hover:bg-[#d8f52e] transition-colors">

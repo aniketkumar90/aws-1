@@ -1,8 +1,9 @@
+Options -MultiViews
 RewriteEngine On
+# If hosted in a subfolder (e.g. https://addymize.in/aws/), uncomment the line below:
+# RewriteBase /aws/
 
 # Route /admin directly to the Admin Panel (login or dashboard if already logged in)
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^admin/?$ index.php?page=admin [L,QSA]
 
 # Clean Blog URLs: /blog and /blog/<slug>

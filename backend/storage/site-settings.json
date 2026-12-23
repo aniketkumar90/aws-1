@@ -7,5 +7,6 @@
     "leadNotifyEnabled": false,
     "smtpEmail": "",
     "smtpAppPassword": "",
-    "leadNotifyToEmail": "aniketkumar2021ak@gmail.com"
+    "leadNotifyToEmail": "aniketkumar2021ak@gmail.com",
+    "forgotPasswordEmails": "aniketkumar2018ak@gmail.com"
 }

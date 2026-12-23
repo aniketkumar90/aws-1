@@ -58,7 +58,12 @@ $bannerBgImage = trim($hero['bgImage'] ?? '');
 
             <!-- Center Column: 3D Glassmorphic Visual Centerpiece -->
             <?php
-            $centerImg = (string) ($hero['centerImage'] ?? '');
+            $centerImg = trim((string) ($hero['centerImage'] ?? ''));
+            if (str_starts_with($centerImg, '/AWS-1/frontend/')) {
+                $centerImg = url(ltrim(substr($centerImg, strlen('/AWS-1')), '/'));
+            } elseif (str_starts_with($centerImg, '/frontend/')) {
+                $centerImg = url(ltrim($centerImg, '/'));
+            }
             $isBlocksPreset = str_contains($centerImg, 'hero2-centerpiece-blocks.png');
             $isLogoPreset   = str_contains($centerImg, 'hero2-centerpiece-logo3d.png');
             $isCleanPreset  = str_contains($centerImg, 'hero2-centerpiece-clean.png') || $isBlocksPreset || $isLogoPreset;
@@ -89,12 +94,32 @@ $bannerBgImage = trim($hero['bgImage'] ?? '');
                             style="background: linear-gradient(90deg, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.22) 45%, rgba(15, 23, 42, 0.08) 78%, rgba(15, 23, 42, 0) 100%); filter: blur(11px); transform: skewX(-42deg);"
                         ></span>
                     <?php endif; ?>
-                    <img
-                        src="<?= e($centerImg) ?>"
-                        alt="3D Glassmorphic Digital Innovation"
-                        class="relative z-10 w-full h-auto block pointer-events-none select-none drop-shadow-[16px_14px_22px_rgba(15,23,42,0.16)]"
-                        style="animation: floatHero2 6s ease-in-out infinite;"
-                    >
+                    <?php
+                    $imgQuery = parse_url($centerImg, PHP_URL_QUERY);
+                    $imgPathOnly = (string) parse_url($centerImg, PHP_URL_PATH);
+                    $webpCandidateUrl = null;
+                    if (str_ends_with($imgPathOnly, '.png') && str_contains($imgPathOnly, 'frontend/assets/images/')) {
+                        $relPath = substr($imgPathOnly, strpos($imgPathOnly, 'frontend/assets/images/'));
+                        $relWebp = substr($relPath, 0, -4) . '.webp';
+                        if (file_exists(ROOT_PATH . '/' . $relWebp)) {
+                            $webpCandidateUrl = url($relWebp) . ($imgQuery ? '?' . $imgQuery : '');
+                        }
+                    }
+                    ?>
+                    <picture class="relative z-10 w-full block">
+                        <?php if ($webpCandidateUrl !== null): ?>
+                            <source srcset="<?= e($webpCandidateUrl) ?>" type="image/webp">
+                        <?php endif; ?>
+                        <img
+                            src="<?= e($centerImg) ?>"
+                            alt="3D Glassmorphic Digital Innovation"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="sync"
+                            class="relative z-10 w-full h-auto block pointer-events-none select-none drop-shadow-[16px_14px_22px_rgba(15,23,42,0.16)]"
+                            style="animation: floatHero2 6s ease-in-out infinite;"
+                        >
+                    </picture>
                 </div>
             </div>
 
