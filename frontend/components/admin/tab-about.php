@@ -60,7 +60,7 @@ $pillars = $about['pillars'] ?? [];
 
             <!-- About Image Upload + URL -->
             <div class="rounded-xl bg-neutral-800/60 border border-white/10 p-4 space-y-3">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Right Side Image</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Right Side Image (1000×750 px)</label>
                 <div class="h-44 rounded-xl bg-slate-900 border border-white/10 overflow-hidden">
                     <img src="<?= e($about['image'] ?? '') ?>" alt="About Preview" class="w-full h-full object-cover">
                 </div>

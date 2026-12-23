@@ -7,6 +7,7 @@ $baseUrl  = getPublicBaseUrl();
 $settings = getSiteSettings();
 $products = getProductsPageContent()['products'] ?? [];
 $services = getServicesPageContent()['services'] ?? [];
+$posts    = getPublishedBlogPosts();
 $pubDate  = date(DATE_RSS);
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
@@ -33,6 +34,14 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
                 <title><?= htmlspecialchars($srv['title'] ?? 'Service', ENT_XML1, 'UTF-8') ?></title>
                 <link><?= htmlspecialchars($baseUrl . '/?page=services', ENT_XML1, 'UTF-8') ?></link>
                 <description><?= htmlspecialchars($srv['description'] ?? '', ENT_XML1, 'UTF-8') ?></description>
+                <pubDate><?= $pubDate ?></pubDate>
+            </item>
+        <?php endforeach; ?>
+        <?php foreach ($posts as $post): ?>
+            <item>
+                <title><?= htmlspecialchars($post['title'] ?? 'Blog Post', ENT_XML1, 'UTF-8') ?></title>
+                <link><?= htmlspecialchars($baseUrl . '/blog/' . urlencode($post['id'] ?? ''), ENT_XML1, 'UTF-8') ?></link>
+                <description><?= htmlspecialchars($post['excerpt'] ?? '', ENT_XML1, 'UTF-8') ?></description>
                 <pubDate><?= $pubDate ?></pubDate>
             </item>
         <?php endforeach; ?>

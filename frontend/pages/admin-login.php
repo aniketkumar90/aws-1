@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             id="email"
                             name="email"
                             value="<?= e($emailValue) ?>"
-                            placeholder="admin@addymize.com"
+                            placeholder="addymize@admin.com"
                             required
                             class="w-full rounded-xl bg-neutral-800/90 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#e2ff3d] focus:ring-1 focus:ring-[#e2ff3d] transition-colors"
                         >
@@ -145,6 +145,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
                             Password
                         </label>
+                        <button type="button" id="open-forgot-modal-btn" class="text-[11px] font-semibold text-[#e2ff3d] hover:underline">
+                            Forgot Password?
+                        </button>
                     </div>
                     <div id="password-box" class="relative overflow-visible">
                         <input
@@ -221,9 +224,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </form>
 
-            <!-- Demo Credentials Info -->
-            <div class="mt-6 pt-5 border-t border-white/10 text-center text-xs text-slate-400">
-                <p>Default Login: <span class="text-slate-200 font-medium">admin@addymize.com</span> / <span class="text-slate-200 font-medium">Admin@123</span></p>
+            <!-- Security Info -->
+            <div class="mt-6 pt-5 border-t border-white/10 text-center text-[11px] text-slate-500">
+                <p>Protected Admin Session · Auto-expires after 2 hours of inactivity.</p>
+            </div>
+        </div>
+
+        <!-- Forgot Password Modal (2-Step OTP Reset) -->
+        <div id="forgot-pwd-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+            <div class="w-full max-w-sm rounded-2xl bg-neutral-900 border border-white/15 p-6 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-white">Reset Admin Password</h2>
+                    <button type="button" id="close-forgot-modal-btn" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs">✕</button>
+                </div>
+
+                <div id="fp-alert" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+                <!-- Step 1: Request OTP -->
+                <div id="fp-step-1" class="space-y-3">
+                    <p class="text-xs text-slate-400">Enter your admin email to receive a 6-digit OTP via your configured SMTP Gmail.</p>
+                    <input type="email" id="fp-email" value="addymize@admin.com" placeholder="addymize@admin.com"
+                           class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#e2ff3d] focus:outline-none">
+                    <button type="button" id="fp-send-otp-btn"
+                            class="w-full py-2.5 rounded-full bg-[#e2ff3d] text-black text-xs font-bold uppercase tracking-wider hover:bg-[#d8f52e] transition-colors">
+                        Send OTP
+                    </button>
+                </div>
+
+                <!-- Step 2: Verify OTP & Set New Password -->
+                <div id="fp-step-2" class="hidden space-y-3">
+                    <input type="text" id="fp-otp" maxlength="6" placeholder="6-digit OTP"
+                           class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-center font-mono tracking-[0.4em] text-[#e2ff3d] focus:border-[#e2ff3d] focus:outline-none">
+                    <input type="password" id="fp-new-pass" placeholder="New password (min 6 chars)"
+                           class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#e2ff3d] focus:outline-none">
+                    <input type="password" id="fp-confirm-pass" placeholder="Confirm new password"
+                           class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-[#e2ff3d] focus:outline-none">
+                    <button type="button" id="fp-reset-btn"
+                            class="w-full py-2.5 rounded-full bg-[#e2ff3d] text-black text-xs font-bold uppercase tracking-wider hover:bg-[#d8f52e] transition-colors">
+                        Verify &amp; Reset Password
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -383,6 +423,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 });
             }
+
+            // Forgot Password Modal Logic
+            const fpModal = document.getElementById('forgot-pwd-modal');
+            const fpAlert = document.getElementById('fp-alert');
+            const fpStep1 = document.getElementById('fp-step-1');
+            const fpStep2 = document.getElementById('fp-step-2');
+            const fpSendBtn = document.getElementById('fp-send-otp-btn');
+            const fpResetBtn = document.getElementById('fp-reset-btn');
+            const csrfVal = form?.querySelector('input[name="csrf_token"]')?.value || '';
+            const fpEndpoint = <?= json_encode(url('backend/api/admin-forgot-password.php')) ?>;
+
+            function showFpAlert(msg, ok) {
+                if (!fpAlert) return;
+                fpAlert.textContent = msg;
+                fpAlert.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium ' +
+                    (ok ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-200' : 'bg-red-500/15 border border-red-500/30 text-red-200');
+            }
+
+            document.getElementById('open-forgot-modal-btn')?.addEventListener('click', () => {
+                fpAlert?.classList.add('hidden');
+                fpStep1?.classList.remove('hidden');
+                fpStep2?.classList.add('hidden');
+                fpModal?.classList.remove('hidden');
+                fpModal?.classList.add('flex');
+            });
+            document.getElementById('close-forgot-modal-btn')?.addEventListener('click', () => {
+                fpModal?.classList.add('hidden');
+                fpModal?.classList.remove('flex');
+            });
+            fpModal?.addEventListener('click', (e) => {
+                if (e.target === fpModal) {
+                    fpModal.classList.add('hidden');
+                    fpModal.classList.remove('flex');
+                }
+            });
+
+            fpSendBtn?.addEventListener('click', async () => {
+                const email = document.getElementById('fp-email')?.value.trim() || '';
+                fpSendBtn.disabled = true;
+                fpSendBtn.textContent = 'Sending OTP...';
+                const fd = new FormData();
+                fd.append('csrf_token', csrfVal);
+                fd.append('action', 'request_otp');
+                fd.append('email', email);
+                try {
+                    const res = await fetch(fpEndpoint, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    showFpAlert(data.message, data.success);
+                    if (data.success) {
+                        fpStep1?.classList.add('hidden');
+                        fpStep2?.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    showFpAlert('Network error while sending OTP.', false);
+                } finally {
+                    fpSendBtn.disabled = false;
+                    fpSendBtn.textContent = 'Send OTP';
+                }
+            });
+
+            fpResetBtn?.addEventListener('click', async () => {
+                fpResetBtn.disabled = true;
+                fpResetBtn.textContent = 'Updating...';
+                const fd = new FormData();
+                fd.append('csrf_token', csrfVal);
+                fd.append('action', 'reset_password');
+                fd.append('otp', document.getElementById('fp-otp')?.value.trim() || '');
+                fd.append('new_password', document.getElementById('fp-new-pass')?.value || '');
+                fd.append('confirm_password', document.getElementById('fp-confirm-pass')?.value || '');
+                try {
+                    const res = await fetch(fpEndpoint, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    showFpAlert(data.message, data.success);
+                    if (data.success) {
+                        fpStep2?.classList.add('hidden');
+                        setTimeout(() => {
+                            fpModal?.classList.add('hidden');
+                            fpModal?.classList.remove('flex');
+                        }, 1400);
+                    }
+                } catch (err) {
+                    showFpAlert('Network error while resetting password.', false);
+                } finally {
+                    fpResetBtn.disabled = false;
+                    fpResetBtn.textContent = 'Verify & Reset Password';
+                }
+            });
         })();
     </script>
 </body>

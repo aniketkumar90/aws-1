@@ -1,0 +1,103 @@
+{
+    "hero": {
+        "heading": "Insights, Guides & Digital Growth Stories",
+        "subheading": "Practical articles on custom web development, CRM & HRMS automation, SEO strategies, and conversion-focused UI/UX.",
+        "ctaText": "Start Your Project",
+        "ctaUrl": "#get-a-quote",
+        "enabled": true,
+        "bgTheme": "sky",
+        "bgImage": ""
+    },
+    "posts": [
+        {
+            "id": "crm-automation-for-indian-smes",
+            "category": "CRM & HRMS",
+            "title": "How Custom CRM Automation Doubles Lead Conversion for Growing Teams",
+            "excerpt": "Stop losing inquiries in spreadsheets. Learn how instant WhatsApp alerts, follow-up reminders, and visual pipelines help teams close deals faster.",
+            "content": "Many growing businesses still track incoming website and ad leads in scattered Excel sheets. By the time a sales rep calls back, the prospect has already moved on.\r\n\r\nA custom CRM tailored to your workflow captures every inquiry automatically, sends instant WhatsApp and email notifications, assigns the lead to the right team member, and schedules follow-up reminders.\r\n\r\nWith Addymize CRM, teams gain complete visibility into deal stages, conversion rates, and daily follow-ups—resulting in faster response times and higher revenue.",
+            "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+            "author": "Addymize Editorial",
+            "date": "Dec 20, 2026",
+            "readTime": "4 min read",
+            "metaTitle": "",
+            "metaKeywords": "",
+            "metaDescription": ""
+        },
+        {
+            "id": "fast-modular-php-websites",
+            "category": "Web Development",
+            "title": "Why Fast, Modular PHP Websites Outperform Heavy Page Builders",
+            "excerpt": "Bloated templates slow down Core Web Vitals and hurt SEO rankings. Discover how clean modular PHP + Tailwind delivers sub-second loads.",
+            "content": "Website speed directly impacts both Google rankings and visitor conversion rates. Heavy drag-and-drop builders often load dozens of unused scripts and stylesheets on every page.\r\n\r\nAt Addymize Web Solutions, we engineer clean, modular PHP applications paired with lightweight Tailwind CSS and MySQL caching. The result is crisp UI, effortless maintainability, and blazing-fast load times on both mobile and desktop.",
+            "image": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1000&q=80",
+            "author": "Engineering Team",
+            "date": "Dec 16, 2026",
+            "readTime": "5 min read",
+            "metaTitle": "",
+            "metaKeywords": "",
+            "metaDescription": ""
+        },
+        {
+            "id": "hrms-payroll-streamlining",
+            "category": "CRM & HRMS",
+            "title": "Simplifying Attendance, Leave & Monthly Payroll with Modern HRMS",
+            "excerpt": "Manual attendance sheets and salary calculations waste hours every month. See how an all-in-one HRMS saves time and eliminates errors.",
+            "content": "Managing employee shifts, leave approvals, and monthly payroll manually creates unnecessary friction as your team grows beyond 15–20 people.\r\n\r\nAddymize HRMS centralizes daily check-ins, leave balances, onboarding documents, and automated salary slips in a single self-service portal accessible to both HR and employees.",
+            "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
+            "author": "Product Team",
+            "date": "Dec 11, 2026",
+            "readTime": "3 min read",
+            "metaTitle": "",
+            "metaKeywords": "",
+            "metaDescription": ""
+        },
+        {
+            "id": "technical-seo-checklist-2026",
+            "category": "SEO & Growth",
+            "title": "Essential Technical SEO Checklist: Sitemaps, RSS & Search Console",
+            "excerpt": "Make sure Google indexes every important page and product on your site with clean XML sitemaps, structured meta tags, and fast mobile UX.",
+            "content": "Great design only drives ROI when customers can find you on search engines. Technical SEO ensures search crawlers can discover, understand, and index your pages effortlessly.\r\n\r\nKey essentials include an auto-updating sitemap.xml, an RSS feed for fresh content discovery, clean robots.txt rules, descriptive meta tags, and verified Google Search Console & Analytics tracking.",
+            "image": "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&w=1000&q=80",
+            "author": "Growth Team",
+            "date": "Dec 06, 2026",
+            "readTime": "4 min read",
+            "metaTitle": "",
+            "metaKeywords": "",
+            "metaDescription": ""
+        },
+        {
+            "id": "high-converting-landing-page-ui",
+            "category": "UI/UX Design",
+            "title": "5 UI/UX Principles That Turn Website Visitors Into Qualified Leads",
+            "excerpt": "Clear visual hierarchy, mobile-first spacing, trust signals, and friction-free inquiry forms can dramatically increase your conversion rate.",
+            "content": "Visitors decide within seconds whether they trust a brand. Cluttered layouts, tiny mobile text, and hidden contact buttons drive potential customers away.\r\n\r\nBy combining generous whitespace, clear typography, authentic case studies, and accessible quick-quote forms, your website works 24/7 as your best salesperson.",
+            "image": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=80",
+            "author": "Design Studio",
+            "date": "Dec 01, 2026",
+            "readTime": "4 min read",
+            "metaTitle": "",
+            "metaKeywords": "",
+            "metaDescription": ""
+        },
+        {
+            "id": "ecommerce-checkout-optimization",
+            "category": "Web Development",
+            "title": "Reducing Cart Abandonment on Custom E-Commerce Storefronts",
+            "excerpt": "Speed, transparent pricing, and 2-step mobile checkout flows help online stores convert more shoppers into repeat customers.",
+            "content": "Slow product pages and complicated checkout forms are the top reasons online shoppers abandon their carts.\r\n\r\nOur custom e-commerce builds focus on instant page transitions, mobile-friendly product galleries, and seamless UPI/card payment gateway integrations.",
+            "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=80",
+            "author": "Addymize Editorial",
+            "date": "Nov 25, 2026",
+            "readTime": "3 min read",
+            "metaTitle": "",
+            "metaKeywords": "",
+            "metaDescription": "",
+            "status": "draft"
+        }
+    ],
+    "seo": {
+        "metaTitle": "",
+        "metaKeywords": "",
+        "metaDescription": ""
+    }
+}

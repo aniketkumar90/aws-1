@@ -34,6 +34,7 @@ $office    = $aboutPageData['office'] ?? [];
 
     <!-- Hero Banner -->
     <?php renderComponent('admin/partial-page-banner', ['hero' => $hero]); ?>
+    <?php renderComponent('admin/partial-page-seo', ['seo' => $aboutPageData['seo'] ?? []]); ?>
 
     <!-- About Us Intro (3 Paragraphs) -->
     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-3">
@@ -74,7 +75,7 @@ $office    = $aboutPageData['office'] ?? [];
                 </div>
 
                 <div class="space-y-3">
-                    <label class="block text-xs text-slate-400">Section Image</label>
+                    <label class="block text-xs text-slate-400">Section Image (1100×750 px)</label>
                     <div class="rounded-xl overflow-hidden border border-white/10 bg-neutral-950 aspect-video">
                         <img src="<?= e($block['image'] ?? '') ?>" alt="<?= e($block['title'] ?? '') ?>" class="w-full h-full object-cover">
                     </div>

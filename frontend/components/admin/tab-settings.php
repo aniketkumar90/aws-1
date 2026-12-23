@@ -148,6 +148,41 @@ $siteSettings = $siteSettings ?? [];
                     </button>
                 </div>
             </div>
+
+            <?php
+            $forgotEmailsRaw = trim($siteSettings['forgotPasswordEmails'] ?? '');
+            $forgotEmails = $forgotEmailsRaw !== ''
+                ? array_values(array_filter(array_map('trim', preg_split('/[\s,;]+/', $forgotEmailsRaw) ?: [])))
+                : [''];
+            if (empty($forgotEmails)) {
+                $forgotEmails = [''];
+            }
+            ?>
+            <div class="md:col-span-2 pt-3 border-t border-white/10 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-white">Forgot Password Recovery Emails (OTP Receivers)</label>
+                        <p class="text-[11px] text-slate-400 mt-0.5">OTP emails will be sent ONLY to these saved addresses. Uses Gmail SMTP if set, or server PHP <code>mail()</code> fallback on live hosting.</p>
+                    </div>
+                    <button type="button" id="add-forgot-email-btn"
+                            class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/15 text-[11px] font-semibold text-white transition-colors">
+                        + Add Email
+                    </button>
+                </div>
+
+                <div id="forgot-emails-list" class="space-y-2">
+                    <?php foreach ($forgotEmails as $fEmail): ?>
+                        <div class="forgot-email-row flex items-center gap-2">
+                            <input type="email" name="forgot_password_emails[]" value="<?= e($fEmail) ?>"
+                                   placeholder="owner@addymize.in"
+                                   class="flex-1 min-w-0 rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none">
+                            <button type="button" class="remove-forgot-email-btn px-2.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors shrink-0" title="Remove">
+                                ✕
+                            </button>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -247,6 +282,32 @@ $siteSettings = $siteSettings ?? [];
             return;
         }
         rm.closest('.notify-email-row')?.remove();
+    });
+    document.getElementById('add-forgot-email-btn')?.addEventListener('click', () => {
+        const list = document.getElementById('forgot-emails-list');
+        if (!list) return;
+        const row = document.createElement('div');
+        row.className = 'forgot-email-row flex items-center gap-2';
+        row.innerHTML = `
+            <input type="email" name="forgot_password_emails[]" value="" placeholder="owner@addymize.in"
+                   class="flex-1 min-w-0 rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none">
+            <button type="button" class="remove-forgot-email-btn px-2.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors shrink-0" title="Remove">✕</button>
+        `;
+        list.appendChild(row);
+        row.querySelector('input')?.focus();
+    });
+    document.addEventListener('click', (e) => {
+        const rm = e.target.closest('.remove-forgot-email-btn');
+        if (rm) {
+            const list = document.getElementById('forgot-emails-list');
+            const rows = list ? list.querySelectorAll('.forgot-email-row') : [];
+            if (rows.length > 1) {
+                rm.closest('.forgot-email-row')?.remove();
+            } else {
+                const inp = rm.closest('.forgot-email-row')?.querySelector('input');
+                if (inp) inp.value = '';
+            }
+        }
     });
 })();
 </script>

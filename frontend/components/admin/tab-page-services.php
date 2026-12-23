@@ -53,6 +53,7 @@ $detectColorKey = static function (array $srv): string {
 
     <!-- Hero Banner -->
     <?php renderComponent('admin/partial-page-banner', ['hero' => $hero]); ?>
+    <?php renderComponent('admin/partial-page-seo', ['seo' => $servicesPageData['seo'] ?? []]); ?>
 
     <!-- 6 Service Cards -->
     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-4">
@@ -118,7 +119,7 @@ $detectColorKey = static function (array $srv): string {
     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-5">
         <div>
             <h3 class="text-sm font-bold text-white">Technologies We Work With</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Edit, add, or remove tech items (Name &amp; Icon SVG/PNG URL) for each category.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Edit, add, or remove tech items (Icon size: 64×64 px SVG/PNG) for each category.</p>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <?php foreach ($technologies as $catKey => $catData):

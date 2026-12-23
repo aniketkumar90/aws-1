@@ -25,7 +25,7 @@ $themeOptions = [
     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h2 class="text-base font-bold text-white">Fields We Have Worked In (<?= count($items) ?> Cards)</h2>
-            <p class="text-xs text-slate-400 mt-1">Manage section heading, card text, color theme, and optional background image for each field.</p>
+            <p class="text-xs text-slate-400 mt-1">Manage section heading, card text, color theme, and optional background image (600×400 px) for each field.</p>
         </div>
         <button type="submit"
                 class="px-5 py-2.5 rounded-full bg-yellow-300 text-neutral-950 text-xs font-bold uppercase tracking-wider hover:bg-yellow-200 transition-colors shrink-0">

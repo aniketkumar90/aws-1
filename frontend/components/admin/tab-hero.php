@@ -6,6 +6,13 @@
  */
 $hero = $siteContent['hero'] ?? [];
 $features = $hero['features'] ?? [];
+$bgTheme = $hero['bgTheme'] ?? 'sky';
+$bannerThemes = [
+    'sky'     => 'Sky Blue Gradient (Default)',
+    'royal'   => 'Royal Blue Gradient',
+    'dark'    => 'Midnight Dark Slate',
+    'emerald' => 'Teal Emerald Gradient',
+];
 ?>
 <form method="POST" action="<?= e(url('?page=admin-dashboard&tab=hero')) ?>" enctype="multipart/form-data" class="space-y-6">
     <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -59,13 +66,21 @@ $features = $hero['features'] ?? [];
                         <input type="text" name="secondary_href" value="<?= e($hero['secondaryCta']['href'] ?? '') ?>" class="w-full rounded-xl bg-neutral-800 border border-white/10 px-3 py-2 text-sm text-white">
                     </div>
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Banner Gradient Theme</label>
+                    <select name="hero_bg_theme" class="w-full rounded-xl bg-neutral-800 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#e2ff3d]">
+                        <?php foreach ($bannerThemes as $tKey => $tLabel): ?>
+                            <option value="<?= e($tKey) ?>" <?= $bgTheme === $tKey ? 'selected' : '' ?>><?= e($tLabel) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
 
-            <!-- Center 3D Image Upload + URL -->
+            <!-- Center 3D Image Upload + URL + Preset Selector -->
             <div class="rounded-xl bg-neutral-800/60 border border-white/10 p-4 space-y-3">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Center 3D Image</label>
-                <div class="h-44 rounded-xl bg-sky-950/50 border border-white/10 overflow-hidden flex items-center justify-center">
-                    <img src="<?= e($hero['centerImage'] ?? '') ?>" alt="Center Preview" class="max-h-full object-contain">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Center 3D Image (800×800 px)</label>
+                <div class="h-44 rounded-xl bg-gradient-to-br from-emerald-800/40 via-sky-900/40 to-slate-900/60 border border-white/10 overflow-hidden flex items-center justify-center p-2">
+                    <img id="hero-center-preview" src="<?= e($hero['centerImage'] ?? '') ?>" alt="Center Preview" class="max-h-full object-contain">
                 </div>
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1">Upload New Image (JPG/PNG/WEBP)</label>
@@ -73,15 +88,75 @@ $features = $hero['features'] ?? [];
                 </div>
                 <div>
                     <label class="block text-[11px] text-slate-400 mb-1">Or Image URL</label>
-                    <input type="text" name="center_image_url" value="<?= e($hero['centerImage'] ?? '') ?>" class="w-full rounded-lg bg-neutral-900 border border-white/10 px-3 py-2 text-xs text-white">
+                    <input type="text" id="hero-center-url-input" name="center_image_url" value="<?= e($hero['centerImage'] ?? '') ?>" class="w-full rounded-lg bg-neutral-900 border border-white/10 px-3 py-2 text-xs text-white">
+                </div>
+                <?php
+                $heroPresets = [
+                    [
+                        'label' => 'Glass Rings (CRM / HRMS)',
+                        'url'   => url('frontend/assets/images/hero2-centerpiece-clean.png') . '?v=2',
+                    ],
+                    [
+                        'label' => 'Geometric Blocks',
+                        'url'   => url('frontend/assets/images/hero2-centerpiece-blocks.png') . '?v=4',
+                    ],
+                    [
+                        'label' => 'Addymize 3D Logo',
+                        'url'   => url('frontend/assets/images/hero2-centerpiece-logo3d.png') . '?v=6',
+                    ],
+                ];
+                $currentCenter = (string) ($hero['centerImage'] ?? '');
+                ?>
+                <div class="pt-1 space-y-2">
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Or Pick a 3D Design Preset</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <?php foreach ($heroPresets as $preset):
+                            $isPresetActive = ($currentCenter !== '' && str_contains($currentCenter, basename($preset['url'])));
+                        ?>
+                            <button
+                                type="button"
+                                data-hero-preset="<?= e($preset['url']) ?>"
+                                class="hero-preset-btn group rounded-xl border p-2 text-left transition-all <?= $isPresetActive ? 'border-[#e2ff3d] bg-[#e2ff3d]/10' : 'border-white/10 bg-neutral-900/70 hover:border-white/30' ?>"
+                            >
+                                <div class="h-16 rounded-lg bg-gradient-to-br from-emerald-800/40 via-sky-900/40 to-slate-900/60 flex items-center justify-center p-1 overflow-hidden">
+                                    <img src="<?= e($preset['url']) ?>" alt="<?= e($preset['label']) ?>" class="max-h-full object-contain">
+                                </div>
+                                <p class="text-[11px] font-semibold text-slate-200 mt-1.5 truncate"><?= e($preset['label']) ?></p>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
+            <script>
+            (function () {
+                const urlInput = document.getElementById('hero-center-url-input');
+                const preview = document.getElementById('hero-center-preview');
+                const btns = Array.from(document.querySelectorAll('.hero-preset-btn'));
+                btns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const presetUrl = btn.getAttribute('data-hero-preset') || '';
+                        if (urlInput) urlInput.value = presetUrl;
+                        if (preview) preview.src = presetUrl;
+                        btns.forEach((b) => {
+                            const act = b === btn;
+                            b.classList.toggle('border-[#e2ff3d]', act);
+                            b.classList.toggle('bg-[#e2ff3d]/10', act);
+                            b.classList.toggle('border-white/10', !act);
+                            b.classList.toggle('bg-neutral-900/70', !act);
+                        });
+                    });
+                });
+                urlInput?.addEventListener('input', () => {
+                    if (preview && urlInput.value.trim()) preview.src = urlInput.value.trim();
+                });
+            })();
+            </script>
         </div>
     </div>
 
     <!-- 3 Right-Side Accordion Cards -->
     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6">
-        <h3 class="text-base font-bold text-white mb-4">Hero Accordion Cards (3 Cards)</h3>
+        <h3 class="text-base font-bold text-white mb-4">Hero Accordion Cards (3 Cards · Image size: 900×600 px)</h3>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <?php foreach ($features as $idx => $feat): ?>
                 <div class="rounded-xl bg-neutral-800/70 border border-white/10 p-4 space-y-3">

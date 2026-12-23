@@ -69,7 +69,7 @@ $bannerThemes = [
 
         <!-- Banner Background Image -->
         <div class="space-y-3">
-            <label class="block text-xs text-slate-400">Banner Background Image (Optional)</label>
+            <label class="block text-xs text-slate-400">Banner Background Image (Optional · 1600×500 px)</label>
             <div class="rounded-xl overflow-hidden border border-white/10 bg-neutral-950 aspect-video flex items-center justify-center">
                 <?php if ($bgImage !== ''): ?>
                     <img src="<?= e($bgImage) ?>" alt="Banner Background" class="w-full h-full object-cover">

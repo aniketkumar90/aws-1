@@ -1,6 +1,6 @@
 <?php
 $activePage = $activePage ?? 'home';
-$isBannerBg = in_array($activePage, ['home', 'services', 'products'], true);
+$isBannerBg = in_array($activePage, ['home', 'services', 'products', 'about', 'blog'], true);
 
 $navItems = [
     'home' => [
@@ -19,26 +19,22 @@ $navItems = [
         'label' => 'About',
         'href' => url('?page=about'),
     ],
+    'blog' => [
+        'label' => 'Blog',
+        'href' => url('?page=blog'),
+    ],
 ];
 ?>
 <header id="main-navbar" data-banner-bg="<?= $isBannerBg ? 'true' : 'false' ?>" class="fixed top-0 left-0 right-0 z-50 bg-transparent transition-all duration-300">
     <div class="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-2">
             <!-- Left: Brand Logo (Addymize) -->
-            <a href="<?= e(url('?page=home')) ?>" class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-                <span class="flex items-center gap-0.5" aria-hidden="true">
-                    <span data-brand-soft class="w-1.5 h-3.5 rounded-full transition-colors <?= $isBannerBg ? 'bg-white/80' : 'bg-slate-900/70' ?>"></span>
-                    <span data-brand-solid class="w-3.5 h-3.5 rounded-full transition-colors <?= $isBannerBg ? 'bg-white' : 'bg-slate-900' ?>"></span>
-                    <span data-brand-soft class="w-1.5 h-3.5 rounded-full transition-colors <?= $isBannerBg ? 'bg-white/80' : 'bg-slate-900/70' ?>"></span>
-                </span>
-                <span class="flex flex-col leading-none">
-                    <span data-brand-title class="text-[15px] sm:text-lg font-bold tracking-tight transition-colors <?= $isBannerBg ? 'text-white' : 'text-slate-900' ?>">
-                        Addymize
-                    </span>
-                    <span data-brand-sub class="text-[8px] sm:text-[9px] font-medium tracking-[0.12em] sm:tracking-[0.14em] uppercase mt-0.5 transition-colors <?= $isBannerBg ? 'text-white/80' : 'text-slate-500' ?>">
-                        Web Solutions
-                    </span>
-                </span>
+            <a href="<?= e(url('?page=home')) ?>" class="flex items-center group shrink-0">
+                <img
+                    src="<?= e(url('frontend/assets/images/addymize-logo.svg')) ?>"
+                    alt="<?= e(APP_NAME) ?>"
+                    class="h-7 sm:h-8 w-auto object-contain"
+                >
             </a>
 
             <!-- Center: Dark Charcoal Pill Navigation (Sliding Active Pill) -->
@@ -46,7 +42,8 @@ $navItems = [
                 <span
                     id="desktop-nav-slider"
                     aria-hidden="true"
-                    class="absolute rounded-full bg-white/15 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none z-0"
+                    class="absolute rounded-full bg-white/15 pointer-events-none z-0 opacity-0"
+                    style="transition: left 260ms cubic-bezier(0.22,1,0.36,1), width 260ms cubic-bezier(0.22,1,0.36,1);"
                 ></span>
                 <?php foreach ($navItems as $key => $item): ?>
                     <?php $isActive = $activePage === $key; ?>
@@ -78,11 +75,12 @@ $navItems = [
 
             <!-- Mobile Single-Line Unified Pill: Scrollable (Home, Products, Services, ›, About) + Fixed Yellow Contact -->
             <nav id="mobile-nav-bar" class="relative md:hidden inline-flex items-center gap-1 bg-neutral-800/90 border border-white/5 rounded-full p-1 max-w-[calc(100vw-138px)]">
-                <div id="mobile-nav-scroll" class="relative flex items-center gap-0.5 overflow-x-auto scroll-smooth min-w-0">
+                <div id="mobile-nav-scroll" class="relative flex items-center gap-0.5 overflow-x-auto min-w-0">
                     <span
                         id="mobile-nav-slider"
                         aria-hidden="true"
-                        class="absolute rounded-full bg-white/15 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none z-0 opacity-0"
+                        class="absolute rounded-full bg-white/15 pointer-events-none z-0 opacity-0"
+                        style="transition: left 260ms cubic-bezier(0.22,1,0.36,1), width 260ms cubic-bezier(0.22,1,0.36,1);"
                     ></span>
                     <a
                         href="<?= e($navItems['home']['href']) ?>"
@@ -106,7 +104,7 @@ $navItems = [
                             <?= e($item['label']) ?>
                         </a>
                     <?php endforeach; ?>
-                    <button type="button" id="mobile-nav-more-hint" aria-label="Scroll to About Us" class="relative z-10 -ml-0.5 w-4 h-6 flex items-center justify-center text-white/75 hover:text-white transition-all duration-200 overflow-hidden shrink-0">
+                    <button type="button" id="mobile-nav-more-hint" aria-label="Scroll to About" class="relative z-10 -ml-0.5 w-4 h-6 flex items-center justify-center text-white/75 hover:text-white shrink-0">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                         </svg>
@@ -117,7 +115,15 @@ $navItems = [
                         data-mobile-nav-link
                         class="relative z-10 px-2 py-1 rounded-full text-[11px] font-medium text-neutral-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
                     >
-                        About Us
+                        About
+                    </a>
+                    <a
+                        href="<?= e($navItems['blog']['href']) ?>"
+                        data-nav-key="blog"
+                        data-mobile-nav-link
+                        class="relative z-10 px-2 py-1 rounded-full text-[11px] font-medium text-neutral-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                    >
+                        Blog
                     </a>
                 </div>
 
@@ -196,6 +202,9 @@ $navItems = [
         const mobileScrollBox = document.getElementById('mobile-nav-scroll');
         const mobileMoreHint = document.getElementById('mobile-nav-more-hint');
 
+        let activeKey = '<?= e($activePage) ?>';
+        let arrowHidden = mobileMoreHint ? mobileMoreHint.classList.contains('hidden') : false;
+
         function syncMobileSliderInstant() {
             const rect = getLinkRect(mobileLinks, activeKey);
             if (rect) applyRect(mobileSlider, rect, true);
@@ -203,31 +212,38 @@ $navItems = [
 
         function toggleMobileArrow() {
             if (!mobileScrollBox || !mobileMoreHint) return;
-            const scrolled = mobileScrollBox.scrollLeft > 10;
-            mobileMoreHint.classList.toggle('w-0', scrolled);
-            mobileMoreHint.classList.toggle('opacity-0', scrolled);
-            mobileMoreHint.classList.toggle('w-4', !scrolled);
-            syncMobileSliderInstant();
+            const sl = mobileScrollBox.scrollLeft;
+            // Hysteresis prevents rapid show/hide loop (vibration) when the 16px arrow collapses
+            const shouldHide = arrowHidden ? (sl > 2) : (sl > 18);
+            if (shouldHide !== arrowHidden) {
+                arrowHidden = shouldHide;
+                mobileMoreHint.classList.toggle('hidden', shouldHide);
+                syncMobileSliderInstant();
+            }
         }
         mobileScrollBox?.addEventListener('scroll', toggleMobileArrow, { passive: true });
-        mobileMoreHint?.addEventListener('transitionend', syncMobileSliderInstant);
         mobileMoreHint?.addEventListener('click', () => {
-            mobileScrollBox?.scrollBy({ left: 90, behavior: 'smooth' });
+            if (!mobileScrollBox) return;
+            const maxScroll = mobileScrollBox.scrollWidth - mobileScrollBox.clientWidth;
+            smoothScrollMobileBox(mobileScrollBox.scrollLeft, maxScroll, 0);
         });
-
-        let activeKey = '<?= e($activePage) ?>';
 
         function applyRect(slider, rect, instant) {
             if (!slider || !rect) return;
-            if (instant) slider.style.transition = 'none';
+            if (instant) {
+                slider.style.transition = 'none';
+            } else {
+                slider.style.transition = 'left 260ms cubic-bezier(0.22,1,0.36,1), width 260ms cubic-bezier(0.22,1,0.36,1)';
+            }
             slider.classList.remove('opacity-0');
-            slider.style.left = `${rect.left}px`;
+            // Always snap top/height without transition so pill never bounces vertically
             slider.style.top = `${rect.top}px`;
-            slider.style.width = `${rect.width}px`;
             slider.style.height = `${rect.height}px`;
+            slider.style.left = `${rect.left}px`;
+            slider.style.width = `${rect.width}px`;
             if (instant) {
                 slider.offsetHeight; // force reflow before re-enabling transition
-                slider.style.transition = '';
+                slider.style.transition = 'left 260ms cubic-bezier(0.22,1,0.36,1), width 260ms cubic-bezier(0.22,1,0.36,1)';
             }
         }
 
@@ -269,7 +285,8 @@ $navItems = [
 
             updateLinkColors(links, key);
 
-            if (prevRect && typeof prevRect.left === 'number') {
+            // Only glide from prevRect if it's reasonably different and positive (prevents jitter on identical clicks)
+            if (prevRect && typeof prevRect.left === 'number' && Math.abs(prevRect.left - targetRect.left) > 1) {
                 applyRect(slider, prevRect, true);
                 requestAnimationFrame(() => applyRect(slider, targetRect, false));
             } else {
@@ -329,40 +346,54 @@ $navItems = [
 
         initNavSlider(desktopSlider, desktopLinks, activeKey, 'nav_prev_desktop', false);
 
-        function smoothScrollMobileBox(fromLeft, toLeft) {
+        let mobileScrollRaf = 0;
+        let mobileScrollTimer = 0;
+        function smoothScrollMobileBox(fromLeft, toLeft, delayMs) {
             if (!mobileScrollBox) return;
-            mobileScrollBox.scrollLeft = fromLeft;
-            toggleMobileArrow();
-            setTimeout(() => {
-                const duration = 500;
+            if (mobileScrollRaf) cancelAnimationFrame(mobileScrollRaf);
+            if (mobileScrollTimer) clearTimeout(mobileScrollTimer);
+            const clampedFrom = Math.max(0, fromLeft);
+            const targetMax = Math.max(0, mobileScrollBox.scrollWidth - mobileScrollBox.clientWidth);
+            const clampedTo = Math.min(Math.max(0, toLeft), targetMax);
+            if (Math.abs(clampedTo - clampedFrom) < 2) return;
+
+            mobileScrollBox.scrollLeft = clampedFrom;
+            const startDelay = typeof delayMs === 'number' ? delayMs : 60;
+            mobileScrollTimer = setTimeout(() => {
+                const duration = 360;
                 const startTime = performance.now();
                 function step(now) {
                     const t = Math.min(1, (now - startTime) / duration);
                     const ease = 1 - Math.pow(1 - t, 3);
-                    mobileScrollBox.scrollLeft = fromLeft + (toLeft - fromLeft) * ease;
+                    mobileScrollBox.scrollLeft = clampedFrom + (clampedTo - clampedFrom) * ease;
                     if (t < 1) {
-                        requestAnimationFrame(step);
+                        mobileScrollRaf = requestAnimationFrame(step);
                     } else {
+                        mobileScrollRaf = 0;
+                        toggleMobileArrow();
                         syncMobileSliderInstant();
                     }
                 }
-                requestAnimationFrame(step);
-            }, 120);
+                mobileScrollRaf = requestAnimationFrame(step);
+            }, startDelay);
         }
 
-        if (mobileScrollBox && activeKey === 'about') {
-            mobileScrollBox.scrollLeft = mobileScrollBox.scrollWidth;
-            toggleMobileArrow();
-            initNavSlider(mobileSlider, mobileLinks, activeKey, 'nav_prev_mobile', true);
-        } else if (mobileScrollBox && activeKey === 'services') {
-            const maxScroll = mobileScrollBox.scrollWidth - mobileScrollBox.clientWidth;
-            const startPos = Math.min(prevScrollLeft, Math.max(0, maxScroll));
+        if (mobileScrollBox) {
+            const maxScroll = Math.max(0, mobileScrollBox.scrollWidth - mobileScrollBox.clientWidth);
+            const startPos = Math.min(prevScrollLeft, maxScroll);
             mobileScrollBox.scrollLeft = startPos;
             toggleMobileArrow();
             initNavSlider(mobileSlider, mobileLinks, activeKey, 'nav_prev_mobile', true);
-            if (maxScroll > 0) {
-                const targetPos = startPos > (maxScroll / 2) ? 0 : maxScroll;
-                smoothScrollMobileBox(startPos, targetPos);
+
+            if ((activeKey === 'about' || activeKey === 'blog') && startPos < maxScroll) {
+                smoothScrollMobileBox(startPos, maxScroll, 60);
+            } else if (activeKey === 'services') {
+                const targetPos = (prevNavKey === 'about') ? 0 : maxScroll;
+                if (Math.abs(targetPos - startPos) > 2) {
+                    smoothScrollMobileBox(startPos, targetPos, 80);
+                }
+            } else if ((activeKey === 'home' || activeKey === 'products') && startPos > 2) {
+                smoothScrollMobileBox(startPos, 0, 60);
             }
         } else {
             initNavSlider(mobileSlider, mobileLinks, activeKey, 'nav_prev_mobile', true);

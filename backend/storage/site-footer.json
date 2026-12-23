@@ -1,0 +1,76 @@
+{
+    "description": "At Addymize, we create brands, drive engagement, and transform clicks into profitable business outcomes.",
+    "address": "425, 4th Floor Tower B, Logix Technova, Sector 132, Noida",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=425,+4th+Floor+Tower+B,+Logix+Technova,+Sector+132,+Noida",
+    "phone": "+91 8789414340",
+    "email": "info@addymize.in",
+    "facebook": "#facebook",
+    "linkedin": "#linkedin",
+    "instagram": "#instagram",
+    "productsTitle": "Products",
+    "productsLinks": [
+        {
+            "label": "Addymize CRM",
+            "href": "?page=products#crm"
+        },
+        {
+            "label": "Addymize HRMS",
+            "href": "?page=products#hrms"
+        },
+        {
+            "label": "All Products",
+            "href": "?page=products"
+        }
+    ],
+    "servicesTitle": "Services",
+    "servicesLinks": [
+        {
+            "label": "UI/UX & Brand Design",
+            "href": "?page=services"
+        },
+        {
+            "label": "Web Development",
+            "href": "?page=services"
+        },
+        {
+            "label": "SEO & Digital Marketing",
+            "href": "?page=services"
+        },
+        {
+            "label": "E-Commerce Solutions",
+            "href": "?page=services"
+        },
+        {
+            "label": "CRM & ERP Integration",
+            "href": "?page=services"
+        }
+    ],
+    "companyTitle": "Company",
+    "companyLinks": [
+        {
+            "label": "Home",
+            "href": "?page=home"
+        },
+        {
+            "label": "About",
+            "href": "?page=about"
+        },
+        {
+            "label": "Blog",
+            "href": "?page=blog"
+        },
+        {
+            "label": "Case Studies",
+            "href": "?page=home#case-studies"
+        },
+        {
+            "label": "Contact",
+            "href": "#get-a-quote"
+        }
+    ],
+    "payTitle": "Payments",
+    "payText": "Quick & secure project or invoice payment.",
+    "payButtonText": "Pay Now",
+    "payButtonUrl": "#get-a-quote",
+    "copyright": "Addymize Web Solutions. All rights reserved."
+}

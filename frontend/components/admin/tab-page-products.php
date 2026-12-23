@@ -37,6 +37,7 @@ $faqs     = $productsPageData['faqs'] ?? [];
 
     <!-- Hero Banner Settings -->
     <?php renderComponent('admin/partial-page-banner', ['hero' => $hero]); ?>
+    <?php renderComponent('admin/partial-page-seo', ['seo' => $productsPageData['seo'] ?? []]); ?>
 
     <!-- Products List Container -->
     <div id="products-list-container" class="space-y-6">
@@ -107,7 +108,7 @@ $faqs     = $productsPageData['faqs'] ?? [];
 
                     <!-- Product Image Upload/URL -->
                     <div class="space-y-3">
-                        <label class="block text-xs text-slate-400">Product Image</label>
+                        <label class="block text-xs text-slate-400">Product Image (1100×800 px)</label>
                         <div class="rounded-xl overflow-hidden border border-white/10 bg-neutral-950 aspect-video">
                             <img src="<?= e($prod['image'] ?? '') ?>" alt="<?= e($prod['title'] ?? '') ?>" class="w-full h-full object-cover">
                         </div>
@@ -253,7 +254,7 @@ $faqs     = $productsPageData['faqs'] ?? [];
                     </div>
                 </div>
                 <div class="space-y-3">
-                    <label class="block text-xs text-slate-400">Product Image</label>
+                    <label class="block text-xs text-slate-400">Product Image (1100×800 px)</label>
                     <div class="rounded-xl overflow-hidden border border-white/10 bg-neutral-950 aspect-video">
                         <img src="${defaultImg}" alt="New Product" class="w-full h-full object-cover">
                     </div>

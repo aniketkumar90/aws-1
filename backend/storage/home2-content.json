@@ -22,7 +22,7 @@
             "label": "Explore More",
             "href": "#explore"
         },
-        "centerImage": "/AWS-1/frontend/assets/images/hero2-centerpiece-labeled.jpg",
+        "centerImage": "/frontend/assets/images/hero2-centerpiece-logo3d.png?v=6",
         "features": [
             {
                 "number": "001",
@@ -42,7 +42,8 @@
                 "detail": "Built-in security, clean component structure, and effortless future expansion.",
                 "thumb": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80"
             }
-        ]
+        ],
+        "bgTheme": "sky"
     },
     "stats": [
         {

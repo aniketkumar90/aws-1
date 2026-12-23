@@ -7,9 +7,12 @@ require_once BACKEND_PATH . '/helpers/content.php';
 
 $productsPageData = getProductsPageContent();
 
+$__seo = $productsPageData['seo'] ?? [];
 renderComponent('header', [
-    'title' => 'Products - ' . APP_NAME,
-    'activePage' => 'products',
+    'title'       => !empty($__seo['metaTitle']) ? $__seo['metaTitle'] : ('Products - ' . APP_NAME),
+    'description' => !empty($__seo['metaDescription']) ? $__seo['metaDescription'] : null,
+    'keywords'    => !empty($__seo['metaKeywords']) ? $__seo['metaKeywords'] : null,
+    'activePage'  => 'products',
 ]);
 ?>
 

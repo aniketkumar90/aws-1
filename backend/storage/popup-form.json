@@ -1,12 +1,12 @@
 {
-    "enabled": false,
+    "enabled": true,
     "autoOpenDelay": 5,
     "badge": "Free Consultation",
     "heading": "Let's Build Something Great Together",
     "description": "Share your project requirements and our team will reach out within 24 hours with a tailored roadmap & quote.",
     "ctaText": "Send Request",
-    "email": "hello@addymize.com",
-    "phone": "+91 98765 43210",
+    "email": "info@addymize.in",
+    "phone": "+91 8789414340",
     "highlights": [
         "24-Hour Expert Response",
         "Free Strategy & Quote",
@@ -19,5 +19,22 @@
         "SEO & Digital Marketing",
         "E-Commerce Solution",
         "Custom Web App"
-    ]
+    ],
+    "enabledPages": {
+        "home": false,
+        "products": true,
+        "services": true,
+        "about": true,
+        "blog": true,
+        "blog-post": true,
+        "privacy-policy": false,
+        "terms-of-service": false,
+        "refund-policy": false
+    },
+    "enabledButtons": {
+        "navbarContact": true,
+        "heroCta": true,
+        "cardCta": true,
+        "footerCta": false
+    }
 }

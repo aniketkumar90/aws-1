@@ -85,7 +85,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="quote-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Phone / WhatsApp</label>
-                                <input type="text" id="quote-phone" name="phone" placeholder="+91 98765 43210" class="w-full rounded-xl bg-slate-950/70 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition-colors">
+                                <input type="text" id="quote-phone" name="phone" placeholder="+91 8789414340" class="w-full rounded-xl bg-slate-950/70 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition-colors">
                             </div>
                             <div>
                                 <label for="quote-interest" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Interested In</label>

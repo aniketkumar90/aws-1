@@ -4,9 +4,11 @@
  *
  * @var array $popupData
  */
-$enabled    = !empty($popupData['enabled']);
-$highlights = implode("\n", $popupData['highlights'] ?? []);
-$interests  = implode("\n", $popupData['interests'] ?? []);
+$enabled        = !empty($popupData['enabled']);
+$highlights     = implode("\n", $popupData['highlights'] ?? []);
+$interests      = implode("\n", $popupData['interests'] ?? []);
+$enabledPages   = $popupData['enabledPages'] ?? ['home' => true, 'products' => true, 'services' => true, 'about' => true, 'blog' => true, 'blog-post' => true];
+$enabledButtons = $popupData['enabledButtons'] ?? ['navbarContact' => true, 'heroCta' => true, 'cardCta' => true, 'footerCta' => true];
 ?>
 <form method="POST" action="<?= e(url('?page=admin-dashboard&tab=popup-form')) ?>" class="space-y-6">
     <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -77,6 +79,62 @@ $interests  = implode("\n", $popupData['interests'] ?? []);
                 <label class="block text-xs text-slate-400 mb-1.5">Submit Button Text</label>
                 <input type="text" name="cta_text" value="<?= e($popupData['ctaText'] ?? 'Send Request') ?>"
                        class="w-full rounded-xl bg-neutral-950 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:border-yellow-300 focus:outline-none">
+            </div>
+        </div>
+    </div>
+
+    <!-- Page & Button Trigger Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-3">
+            <div>
+                <h3 class="text-sm font-bold text-white">Auto-Open On Pages</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Choose which pages can auto-open the popup after the delay.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <?php
+                $pageLabels = [
+                    'home'             => 'Home Page',
+                    'products'         => 'Products Page',
+                    'services'         => 'Services Page',
+                    'about'            => 'About Page',
+                    'blog'             => 'Blog Listing Page',
+                    'blog-post'        => 'Blog Article Page',
+                    'privacy-policy'   => 'Privacy Policy Page',
+                    'terms-of-service' => 'Terms of Service Page',
+                    'refund-policy'    => 'Refund Policy Page',
+                ];
+                foreach ($pageLabels as $pKey => $pLabel):
+                    $pChecked = !empty($enabledPages[$pKey]);
+                ?>
+                    <label class="flex items-center justify-between gap-2 rounded-xl bg-neutral-950/70 border border-white/10 px-3.5 py-2.5 cursor-pointer hover:border-white/25">
+                        <span class="text-xs font-semibold text-white"><?= e($pLabel) ?></span>
+                        <input type="checkbox" name="enabled_pages[<?= e($pKey) ?>]" value="1" <?= $pChecked ? 'checked' : '' ?> class="w-4 h-4 accent-[#e2ff3d] rounded cursor-pointer">
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 space-y-3">
+            <div>
+                <h3 class="text-sm font-bold text-white">Buttons That Open Popup</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Uncheck any button group to scroll to the quote section instead of opening the popup.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <?php
+                $btnLabels = [
+                    'navbarContact' => 'Navbar "Contact" Button',
+                    'heroCta'       => 'Hero Banner CTA Buttons',
+                    'cardCta'       => 'Product / Service Card Buttons',
+                    'footerCta'     => 'Footer Contact & Pay Now',
+                ];
+                foreach ($btnLabels as $bKey => $bLabel):
+                    $bChecked = !empty($enabledButtons[$bKey]);
+                ?>
+                    <label class="flex items-center justify-between gap-2 rounded-xl bg-neutral-950/70 border border-white/10 px-3.5 py-2.5 cursor-pointer hover:border-white/25">
+                        <span class="text-xs font-semibold text-white"><?= e($bLabel) ?></span>
+                        <input type="checkbox" name="enabled_buttons[<?= e($bKey) ?>]" value="1" <?= $bChecked ? 'checked' : '' ?> class="w-4 h-4 accent-[#e2ff3d] rounded cursor-pointer">
+                    </label>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>

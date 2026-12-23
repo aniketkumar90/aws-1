@@ -7,9 +7,12 @@ require_once BACKEND_PATH . '/helpers/content.php';
 
 $aboutPageData = getAboutPageContent();
 
+$__seo = $aboutPageData['seo'] ?? [];
 renderComponent('header', [
-    'title' => 'About Us - ' . APP_NAME,
-    'activePage' => 'about',
+    'title'       => !empty($__seo['metaTitle']) ? $__seo['metaTitle'] : ('About Us - ' . APP_NAME),
+    'description' => !empty($__seo['metaDescription']) ? $__seo['metaDescription'] : null,
+    'keywords'    => !empty($__seo['metaKeywords']) ? $__seo['metaKeywords'] : null,
+    'activePage'  => 'about',
 ]);
 ?>
 

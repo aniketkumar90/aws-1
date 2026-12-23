@@ -1,28 +1,38 @@
 <?php
 /**
- * Admin Authentication & CSRF Helpers
+ * Admin Authentication, Secure Sessions & CSRF Helpers
  */
 
 require_once BACKEND_PATH . '/config/database.php';
 
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
-// Default Admin Credentials (can be moved to DB later)
-define('ADMIN_EMAIL', 'admin@addymize.com');
+// Default Admin Credentials
+define('ADMIN_EMAIL', 'addymize@admin.com');
 define('ADMIN_NAME', 'Addymize Admin');
-// Password: Admin@123
-define('ADMIN_PASSWORD_HASH', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+define('ADMIN_SESSION_TIMEOUT', 7200); // 2 hours inactivity timeout
+define('ADMIN_FALLBACK_AUTH_FILE', BACKEND_PATH . '/storage/admin-auth.json');
 
-// Note: Verify custom hash or fallback check in attemptAdminLogin below
-function getAdminPasswordHash(): string
+function getAdminFallbackPasswordHash(): string
 {
-    static $hash = null;
-    if ($hash === null) {
-        $hash = password_hash('Admin@123', PASSWORD_DEFAULT);
-    }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
-    return $hash;
+    if (file_exists(ADMIN_FALLBACK_AUTH_FILE)) {
+        $data = json_decode((string) file_get_contents(ADMIN_FALLBACK_AUTH_FILE), true);
+        if (!empty($data['password_hash'])) {
+            return (string) $data['password_hash'];
+        }
+    }
+    return password_hash('admin@123', PASSWORD_DEFAULT);
 }
 
 /**
@@ -48,11 +58,20 @@ function verifyCsrfToken(?string $token): bool
 }
 
 /**
- * Check if an admin user is currently authenticated.
+ * Check if an admin user is currently authenticated and session is not expired.
  */
 function isAdminLoggedIn(): bool
 {
-    return !empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
+    if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
+        return false;
+    }
+    $lastActive = (int) ($_SESSION['admin_last_active'] ?? 0);
+    if ($lastActive > 0 && (time() - $lastActive) > ADMIN_SESSION_TIMEOUT) {
+        logoutAdmin();
+        return false;
+    }
+    $_SESSION['admin_last_active'] = time();
+    return true;
 }
 
 /**
@@ -67,6 +86,61 @@ function requireAdminAuth(): void
 }
 
 /**
+ * Check whether an email belongs to an admin account.
+ */
+function isValidAdminEmail(string $email): bool
+{
+    $normalized = strtolower(trim($email));
+    if ($normalized === '') {
+        return false;
+    }
+    $pdo = getDb();
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->prepare("SELECT 1 FROM `admins` WHERE LOWER(`email`) = :email LIMIT 1");
+            $stmt->execute([':email' => $normalized]);
+            return (bool) $stmt->fetchColumn();
+        } catch (Throwable $e) {
+            return $normalized === strtolower(ADMIN_EMAIL);
+        }
+    }
+    return $normalized === strtolower(ADMIN_EMAIL);
+}
+
+/**
+ * Update admin password in MySQL (and fallback JSON file when offline).
+ */
+function updateAdminPassword(string $email, string $newPassword): bool
+{
+    $normalized = strtolower(trim($email));
+    $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+    $savedDb = false;
+    $pdo = getDb();
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->prepare("UPDATE `admins` SET `password_hash` = :hash WHERE LOWER(`email`) = :email");
+            $stmt->execute([':hash' => $hash, ':email' => $normalized]);
+            $savedDb = $stmt->rowCount() > 0;
+        } catch (Throwable $e) {
+            $savedDb = false;
+        }
+    }
+
+    $savedFile = false;
+    if ($normalized === strtolower(ADMIN_EMAIL)) {
+        $dir = dirname(ADMIN_FALLBACK_AUTH_FILE);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $json = json_encode(['email' => ADMIN_EMAIL, 'password_hash' => $hash], JSON_PRETTY_PRINT);
+        $savedFile = $json !== false && file_put_contents(ADMIN_FALLBACK_AUTH_FILE, $json, LOCK_EX) !== false;
+    }
+
+    return $savedDb || $savedFile;
+}
+
+/**
  * Attempt admin login and regenerate session on success.
  */
 function attemptAdminLogin(string $email, string $password): bool
@@ -75,24 +149,30 @@ function attemptAdminLogin(string $email, string $password): bool
     $pdo = getDb();
 
     if ($pdo instanceof PDO) {
-        $stmt = $pdo->prepare("SELECT `email`, `name`, `password_hash` FROM `admins` WHERE LOWER(`email`) = :email LIMIT 1");
-        $stmt->execute([':email' => $normalizedEmail]);
-        $admin = $stmt->fetch();
-        if ($admin && password_verify($password, $admin['password_hash'])) {
-            session_regenerate_id(true);
-            $_SESSION['admin_logged_in'] = true;
-            $_SESSION['admin_email'] = $admin['email'];
-            $_SESSION['admin_name'] = $admin['name'];
-            return true;
+        try {
+            ensureDatabaseSchemaAndSeed($pdo);
+            $stmt = $pdo->prepare("SELECT `email`, `name`, `password_hash` FROM `admins` WHERE LOWER(`email`) = :email LIMIT 1");
+            $stmt->execute([':email' => $normalizedEmail]);
+            $admin = $stmt->fetch();
+            if ($admin && password_verify($password, $admin['password_hash'])) {
+                session_regenerate_id(true);
+                $_SESSION['admin_logged_in'] = true;
+                $_SESSION['admin_email'] = $admin['email'];
+                $_SESSION['admin_name'] = $admin['name'];
+                $_SESSION['admin_last_active'] = time();
+                return true;
+            }
+            return false;
+        } catch (Throwable $e) {
+            // Fall through to local fallback only on DB query failure
         }
-        return false;
     }
 
     if ($normalizedEmail !== strtolower(ADMIN_EMAIL)) {
         return false;
     }
 
-    if (!password_verify($password, getAdminPasswordHash())) {
+    if (!password_verify($password, getAdminFallbackPasswordHash())) {
         return false;
     }
 
@@ -100,6 +180,7 @@ function attemptAdminLogin(string $email, string $password): bool
     $_SESSION['admin_logged_in'] = true;
     $_SESSION['admin_email'] = ADMIN_EMAIL;
     $_SESSION['admin_name'] = ADMIN_NAME;
+    $_SESSION['admin_last_active'] = time();
 
     return true;
 }

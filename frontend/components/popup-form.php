@@ -10,13 +10,29 @@ if (empty($popup['enabled'])) {
     return;
 }
 
-$highlights = $popup['highlights'] ?? [];
-$interests  = $popup['interests'] ?? [];
-$autoDelay  = max(0, (int) ($popup['autoOpenDelay'] ?? 0));
+$highlights     = $popup['highlights'] ?? [];
+$interests      = $popup['interests'] ?? [];
+$currentPage    = $_GET['page'] ?? 'home';
+$enabledPages   = $popup['enabledPages'] ?? [
+    'home'             => true,
+    'products'         => true,
+    'services'         => true,
+    'about'            => true,
+    'blog'             => true,
+    'blog-post'        => true,
+    'privacy-policy'   => false,
+    'terms-of-service' => false,
+    'refund-policy'    => false,
+];
+$enabledButtons = $popup['enabledButtons'] ?? ['navbarContact' => true, 'heroCta' => true, 'cardCta' => true, 'footerCta' => true];
+$isLegalPage    = in_array($currentPage, ['privacy-policy', 'terms-of-service', 'refund-policy', 'pay'], true);
+$allowAutoPage  = $isLegalPage ? !empty($enabledPages[$currentPage]) : (!isset($enabledPages[$currentPage]) || !empty($enabledPages[$currentPage]));
+$autoDelay      = $allowAutoPage ? max(0, (int) ($popup['autoOpenDelay'] ?? 0)) : 0;
 ?>
 <div
     id="addymize-popup-modal"
     data-auto-delay="<?= $autoDelay ?>"
+    data-btn-rules="<?= e(json_encode($enabledButtons)) ?>"
     class="fixed inset-0 z-[100] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/60 backdrop-blur-sm opacity-0 transition-opacity duration-300"
     role="dialog"
     aria-modal="true"
@@ -115,7 +131,7 @@ $autoDelay  = max(0, (int) ($popup['autoOpenDelay'] ?? 0));
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Phone *</label>
-                        <input type="tel" name="phone" required placeholder="+91 98765 43210"
+                        <input type="tel" name="phone" required placeholder="+91 8789414340"
                                class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 md:px-3.5 md:py-2.5 text-xs md:text-sm text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-none">
                     </div>
                 </div>
@@ -270,10 +286,31 @@ $autoDelay  = max(0, (int) ($popup['autoOpenDelay'] ?? 0));
         if (e.key === 'Escape' && !modal.classList.contains('hidden')) closePopup();
     });
 
-    // Open popup on any #get-a-quote link (including navbar Contact) or [data-open-popup]
+    // Open popup on #get-a-quote links / [data-open-popup] according to Admin button rules
+    let btnRules = {};
+    try {
+        btnRules = JSON.parse(modal.getAttribute('data-btn-rules') || '{}');
+    } catch (e) {}
+
     document.addEventListener('click', (e) => {
         const trigger = e.target.closest('a[href$="#get-a-quote"], [data-open-popup]');
         if (!trigger) return;
+
+        let ruleKey = 'cardCta';
+        if (trigger.closest('#main-navbar')) {
+            ruleKey = 'navbarContact';
+        } else if (trigger.closest('footer')) {
+            ruleKey = 'footerCta';
+        } else {
+            const sec = trigger.closest('section');
+            if (sec && sec.querySelector('h1')) {
+                ruleKey = 'heroCta';
+            }
+        }
+        if (btnRules[ruleKey] === false) {
+            return;
+        }
+
         e.preventDefault();
         let hint = trigger.getAttribute('data-open-popup') || '';
         if (!hint) {

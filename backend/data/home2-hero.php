@@ -19,7 +19,7 @@ return [
         'label' => 'Explore More',
         'href' => '#explore',
     ],
-    'centerImage' => url('frontend/assets/images/hero2-centerpiece-labeled.jpg'),
+    'centerImage' => url('frontend/assets/images/hero2-centerpiece-clean.png'),
     'features' => [
         [
             'number' => '001',

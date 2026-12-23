@@ -6,6 +6,7 @@ if (!function_exists('renderComponent')) {
 require_once BACKEND_PATH . '/helpers/auth.php';
 require_once BACKEND_PATH . '/helpers/content.php';
 require_once BACKEND_PATH . '/helpers/leads.php';
+require_once BACKEND_PATH . '/helpers/payments.php';
 require_once BACKEND_PATH . '/handlers/admin-content-save.php';
 
 if (($_GET['action'] ?? '') === 'logout') {
@@ -28,8 +29,14 @@ $allowedTabs = [
     'page-products' => 'Products Page Manager',
     'page-services' => 'Services Page Manager',
     'page-about' => 'About Page Manager',
+    'page-blog' => 'Blog Page Manager',
     'popup-form' => 'Popup Form Controls',
     'leads' => 'Leads & Quotes',
+    'payments' => 'Payments & Razorpay',
+    'footer' => 'Footer & Legal — Settings',
+    'policy-privacy' => 'Footer & Legal — Privacy Policy',
+    'policy-terms' => 'Footer & Legal — Terms of Service',
+    'policy-refund' => 'Footer & Legal — Refund Policy',
     'settings' => 'Site Settings',
 ];
 
@@ -61,7 +68,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['update_lead_id'])) {
     }
 }
 
-$leads = ($activeTab === 'leads') ? getLeads() : [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['delete_payment_id'])) {
+    if (verifyCsrfToken($_POST['csrf_token'] ?? '') && deletePaymentById($_POST['delete_payment_id'])) {
+        $flashSuccess = 'Payment record deleted.';
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['refund_payment_id'])) {
+    if (verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+        $refRes = refundPaymentByRecordId($_POST['refund_payment_id']);
+        if ($refRes['success']) {
+            $flashSuccess = $refRes['message'];
+        } else {
+            $flashError = $refRes['error'];
+        }
+    }
+}
+
+$leads = ($activeTab === 'leads' || $activeTab === 'dashboard') ? getLeads() : [];
 $pageHeading = $allowedTabs[$activeTab];
 ?>
 <!DOCTYPE html>
@@ -301,13 +325,20 @@ $pageHeading = $allowedTabs[$activeTab];
             'industries' => 'Industries',
             'works'      => 'Case Studies',
         ];
-        if (array_key_exists($activeTab, $homeMobileTabs)):
+        $footerMobileTabs = [
+            'footer'         => 'Footer',
+            'policy-privacy' => 'Privacy Policy',
+            'policy-terms'   => 'Terms',
+            'policy-refund'  => 'Refund Policy',
+        ];
+        if (array_key_exists($activeTab, $homeMobileTabs) || array_key_exists($activeTab, $footerMobileTabs)):
+            $mobileCapsuleTabs = array_key_exists($activeTab, $homeMobileTabs) ? $homeMobileTabs : $footerMobileTabs;
         ?>
             <div class="lg:hidden sticky top-16 z-20 bg-slate-950/90 backdrop-blur-md px-2.5 py-2">
                 <div class="overflow-x-auto no-scrollbar">
                     <div id="mobile-home-capsule" class="relative inline-flex items-center p-1 rounded-full bg-neutral-900 border border-white/10">
                         <span id="mobile-home-slider-pill" class="absolute top-1 bottom-1 rounded-full bg-white/15 transition-all duration-300 ease-out pointer-events-none"></span>
-                        <?php foreach ($homeMobileTabs as $mKey => $mLabel):
+                        <?php foreach ($mobileCapsuleTabs as $mKey => $mLabel):
                             $mActive = ($activeTab === $mKey);
                         ?>
                             <a href="<?= e(url('?page=admin-dashboard&tab=' . $mKey)) ?>"
@@ -337,16 +368,21 @@ $pageHeading = $allowedTabs[$activeTab];
 
             <?php
             if ($activeTab === 'dashboard') {
-                $productsCount = count($siteContent['products']['items'] ?? []);
-                $servicesCount = count($siteContent['services']['items'] ?? []);
+                $productsRaw   = $siteContent['products'] ?? [];
+                $servicesRaw   = $siteContent['services'] ?? [];
+                $productsCount = count($productsRaw['items'] ?? $productsRaw);
+                $servicesCount = count($servicesRaw['items'] ?? $servicesRaw);
                 $leadsCount    = count($leads);
-                $sectionsMap   = $siteContent['sections'] ?? [];
+                $sectionsMap   = $siteContent['sectionsEnabled'] ?? ($siteContent['sections'] ?? []);
                 $activeSections = 0;
                 foreach ($sectionsMap as $secEnabled) {
                     if (!empty($secEnabled)) {
                         $activeSections++;
                     }
                 }
+                $blogAllPosts  = getBlogPageContent()['posts'] ?? [];
+                $blogPubCount  = count(array_filter($blogAllPosts, 'isBlogPostPublished'));
+                $blogDraftCnt  = count($blogAllPosts) - $blogPubCount;
                 ?>
                 <div class="space-y-6">
                     <div class="rounded-2xl bg-neutral-900 border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -405,10 +441,32 @@ $pageHeading = $allowedTabs[$activeTab];
                 renderComponent('admin/tab-page-services', ['servicesPageData' => getServicesPageContent()]);
             } elseif ($activeTab === 'page-about') {
                 renderComponent('admin/tab-page-about', ['aboutPageData' => getAboutPageContent()]);
+            } elseif ($activeTab === 'page-blog') {
+                renderComponent('admin/tab-page-blog', ['blogPageData' => getBlogPageContent()]);
             } elseif ($activeTab === 'popup-form') {
                 renderComponent('admin/tab-popup-form', ['popupData' => getPopupFormSettings()]);
             } elseif ($activeTab === 'leads') {
                 renderComponent('admin/tab-leads', ['leads' => $leads]);
+            } elseif ($activeTab === 'payments') {
+                renderComponent('admin/tab-payments', [
+                    'paymentSettings' => getPaymentSettings(),
+                    'payments'        => getPayments(),
+                ]);
+            } elseif ($activeTab === 'footer') {
+                renderComponent('admin/tab-footer', ['footerData' => getFooterSettings()]);
+            } elseif (in_array($activeTab, ['policy-privacy', 'policy-terms', 'policy-refund'], true)) {
+                $policyMap = [
+                    'policy-privacy' => 'privacy-policy',
+                    'policy-terms'   => 'terms-of-service',
+                    'policy-refund'  => 'refund-policy',
+                ];
+                $pKey = $policyMap[$activeTab];
+                $allLegal = getLegalPagesContent();
+                renderComponent('admin/tab-policy', [
+                    'policyKey'  => $pKey,
+                    'tabKey'     => $activeTab,
+                    'policyData' => $allLegal[$pKey] ?? [],
+                ]);
             } elseif ($activeTab === 'settings') {
                 renderComponent('admin/tab-settings', ['siteSettings' => getSiteSettings()]);
             } else {

@@ -2,10 +2,6 @@
 /**
  * Reusable Admin Panel Sidebar Component
  *
- * Primary sidebar has 4 top-level items: Dashboard, Home, Leads, Settings.
- * Selecting "Home" (or any Home sub-tab) opens a secondary mini-sidebar
- * next to the primary sidebar for managing Home page sections.
- *
  * Expected variable:
  * @var string $activeTab
  */
@@ -49,7 +45,31 @@ $homeSubTabs = [
     ],
 ];
 
-$isHomeSection = array_key_exists($activeTab, $homeSubTabs);
+$footerSubTabs = [
+    'footer' => [
+        'label' => 'Footer Settings',
+        'href'  => url('?page=admin-dashboard&tab=footer'),
+        'icon'  => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 10h16"/></svg>',
+    ],
+    'policy-privacy' => [
+        'label' => 'Privacy Policy',
+        'href'  => url('?page=admin-dashboard&tab=policy-privacy'),
+        'icon'  => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>',
+    ],
+    'policy-terms' => [
+        'label' => 'Terms of Service',
+        'href'  => url('?page=admin-dashboard&tab=policy-terms'),
+        'icon'  => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
+    ],
+    'policy-refund' => [
+        'label' => 'Refund Policy',
+        'href'  => url('?page=admin-dashboard&tab=policy-refund'),
+        'icon'  => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>',
+    ],
+];
+
+$isHomeSection   = array_key_exists($activeTab, $homeSubTabs);
+$isFooterSection = array_key_exists($activeTab, $footerSubTabs);
 
 $primaryMenuItems = [
     'dashboard' => [
@@ -82,6 +102,12 @@ $primaryMenuItems = [
         'active' => $activeTab === 'page-about',
         'icon'   => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
     ],
+    'page-blog' => [
+        'label'  => 'Blog',
+        'href'   => url('?page=admin-dashboard&tab=page-blog'),
+        'active' => $activeTab === 'page-blog',
+        'icon'   => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>',
+    ],
     'popup-form' => [
         'label'  => 'Popup Form',
         'href'   => url('?page=admin-dashboard&tab=popup-form'),
@@ -93,6 +119,18 @@ $primaryMenuItems = [
         'href'   => url('?page=admin-dashboard&tab=leads'),
         'active' => $activeTab === 'leads',
         'icon'   => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
+    ],
+    'payments' => [
+        'label'  => 'Payments',
+        'href'   => url('?page=admin-dashboard&tab=payments'),
+        'active' => $activeTab === 'payments',
+        'icon'   => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>',
+    ],
+    'footer' => [
+        'label'  => 'Footer',
+        'href'   => url('?page=admin-dashboard&tab=footer'),
+        'active' => $isFooterSection,
+        'icon'   => '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 10h16"/></svg>',
     ],
     'settings' => [
         'label'  => 'Settings',
@@ -107,21 +145,13 @@ $primaryMenuItems = [
 
 <!-- Primary + Secondary Mini-Sidebar Drawer Wrapper -->
 <div id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 flex items-stretch h-screen -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
-    <!-- Primary Sidebar (4 Core Items) -->
+    <!-- Primary Sidebar -->
     <aside class="w-56 h-full bg-neutral-900 border-r border-white/10 flex flex-col justify-between shrink-0">
         <div>
             <!-- Brand Header -->
             <div class="h-16 shrink-0 px-4 flex items-center justify-between">
-                <a href="<?= e(url('?page=admin-dashboard&tab=dashboard')) ?>" class="flex items-center gap-2.5">
-                    <span class="flex items-center -space-x-1">
-                        <span class="w-3 h-3 rounded-full bg-yellow-300"></span>
-                        <span class="w-3 h-3 rounded-full bg-neutral-400"></span>
-                        <span class="w-3 h-3 rounded-full bg-white"></span>
-                    </span>
-                    <div class="leading-tight">
-                        <span class="block text-sm font-bold text-white tracking-tight">Addymize</span>
-                        <span class="block text-[10px] uppercase tracking-widest text-slate-400">Admin Panel</span>
-                    </div>
+                <a href="<?= e(url('?page=admin-dashboard&tab=dashboard')) ?>" class="flex items-center gap-2">
+                    <img src="<?= e(url('frontend/assets/images/addymize-logo.svg')) ?>" alt="<?= e(APP_NAME) ?>" class="h-7 w-auto object-contain">
                 </a>
                 <button type="button" id="admin-sidebar-close" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Close sidebar">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -144,7 +174,7 @@ $primaryMenuItems = [
                             <?= $item['icon'] ?>
                             <span><?= e($item['label']) ?></span>
                         </span>
-                        <?php if ($key === 'home'): ?>
+                        <?php if ($key === 'home' || $key === 'footer'): ?>
                             <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
@@ -174,7 +204,7 @@ $primaryMenuItems = [
     </aside>
 
     <?php if ($isHomeSection): ?>
-    <!-- Secondary Mini-Sidebar for Home Page Settings (Desktop only; mobile uses top horizontal slider) -->
+    <!-- Secondary Mini-Sidebar for Home Page Settings -->
     <aside class="hidden lg:flex w-56 self-start h-fit bg-neutral-900/75 backdrop-blur-md border-r border-b border-white/10 rounded-br-2xl flex-col shrink-0">
         <div class="h-16 shrink-0 px-4 flex items-center justify-between">
             <span class="text-sm font-bold text-white tracking-tight">Home Page</span>
@@ -189,6 +219,32 @@ $primaryMenuItems = [
 
         <nav class="p-3 space-y-1">
             <?php foreach ($homeSubTabs as $subKey => $subItem):
+                $subActive = ($activeTab === $subKey);
+            ?>
+                <a href="<?= e($subItem['href']) ?>"
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors <?= $subActive ? 'bg-yellow-300/15 text-yellow-300 border border-yellow-300/30 font-semibold' : 'text-slate-300 hover:text-white hover:bg-white/5 border border-transparent' ?>">
+                    <?= $subItem['icon'] ?>
+                    <span><?= e($subItem['label']) ?></span>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+    </aside>
+    <?php elseif ($isFooterSection): ?>
+    <!-- Secondary Mini-Sidebar for Footer & Policy Pages -->
+    <aside class="hidden lg:flex w-56 self-start h-fit bg-neutral-900/75 backdrop-blur-md border-r border-b border-white/10 rounded-br-2xl flex-col shrink-0">
+        <div class="h-16 shrink-0 px-4 flex items-center justify-between">
+            <span class="text-sm font-bold text-white tracking-tight">Footer &amp; Legal</span>
+            <a href="<?= e(url('?page=home')) ?>" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 text-xs font-semibold text-yellow-300 hover:text-yellow-200 transition-colors">
+                <span>Open</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+            </a>
+        </div>
+
+        <nav class="p-3 space-y-1">
+            <?php foreach ($footerSubTabs as $subKey => $subItem):
                 $subActive = ($activeTab === $subKey);
             ?>
                 <a href="<?= e($subItem['href']) ?>"

@@ -16,6 +16,14 @@ function applyPageHeroPost(array $hero): array
     return $hero;
 }
 
+function applyPageSeoPost(array $seo): array
+{
+    $seo['metaTitle']       = trim($_POST['seo_meta_title'] ?? '');
+    $seo['metaKeywords']    = trim($_POST['seo_meta_keywords'] ?? '');
+    $seo['metaDescription'] = trim($_POST['seo_meta_description'] ?? '');
+    return $seo;
+}
+
 function processAdminContentPost(array $currentContent): array
 {
     $flashSuccess = '';
@@ -60,6 +68,9 @@ function processAdminContentPost(array $currentContent): array
         $hero['primaryCta']['href'] = trim($_POST['primary_href'] ?? '#');
         $hero['secondaryCta']['label'] = trim($_POST['secondary_label'] ?? '');
         $hero['secondaryCta']['href'] = trim($_POST['secondary_href'] ?? '#');
+        $allowedThemes = ['sky', 'royal', 'dark', 'emerald'];
+        $postedTheme = $_POST['hero_bg_theme'] ?? ($hero['bgTheme'] ?? 'sky');
+        $hero['bgTheme'] = in_array($postedTheme, $allowedThemes, true) ? $postedTheme : 'sky';
 
         $centerUrl = trim($_POST['center_image_url'] ?? ($hero['centerImage'] ?? ''));
         $hero['centerImage'] = handleAdminImageUpload($_FILES['center_image_file'] ?? [], $centerUrl);
@@ -217,6 +228,7 @@ function processAdminContentPost(array $currentContent): array
     } elseif ($section === 'page_products') {
         $productsPage = getProductsPageContent();
         $productsPage['hero'] = applyPageHeroPost($productsPage['hero'] ?? []);
+        $productsPage['seo']  = applyPageSeoPost($productsPage['seo'] ?? []);
 
         if (!empty($_POST['products']) && is_array($_POST['products'])) {
             $updatedProducts = [];
@@ -313,6 +325,7 @@ function processAdminContentPost(array $currentContent): array
     } elseif ($section === 'page_services') {
         $servicesPage = getServicesPageContent();
         $servicesPage['hero'] = applyPageHeroPost($servicesPage['hero'] ?? []);
+        $servicesPage['seo']  = applyPageSeoPost($servicesPage['seo'] ?? []);
 
         $themeMap = [
             'blue'    => ['theme' => 'bg-blue-50/70 border-blue-200/80 hover:border-blue-400', 'dot' => 'bg-blue-600'],
@@ -409,6 +422,7 @@ function processAdminContentPost(array $currentContent): array
     } elseif ($section === 'page_about') {
         $aboutPage = getAboutPageContent();
         $aboutPage['hero'] = applyPageHeroPost($aboutPage['hero'] ?? []);
+        $aboutPage['seo']  = applyPageSeoPost($aboutPage['seo'] ?? []);
 
         if (!empty($_POST['intro_paragraphs']) && is_array($_POST['intro_paragraphs'])) {
             $aboutPage['intro']['paragraphs'] = array_values(array_filter(array_map('trim', $_POST['intro_paragraphs'])));
@@ -460,6 +474,194 @@ function processAdminContentPost(array $currentContent): array
         } else {
             $flashError = 'Failed to save About page.';
         }
+    } elseif ($section === 'page_blog') {
+        $blogPage = getBlogPageContent();
+        $blogPage['hero'] = applyPageHeroPost($blogPage['hero'] ?? []);
+        $blogPage['seo']  = applyPageSeoPost($blogPage['seo'] ?? []);
+
+        if (isset($_POST['posts']) && is_array($_POST['posts'])) {
+            $updatedPosts = [];
+            $usedSlugs    = [];
+            foreach ($_POST['posts'] as $idx => $pInput) {
+                $title = trim($pInput['title'] ?? '');
+                if ($title === '') {
+                    continue;
+                }
+                $rawId = trim($pInput['id'] ?? '');
+                $source = $rawId !== '' ? $rawId : $title;
+                $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $source), '-'));
+                if ($slug === '') {
+                    $slug = 'post-' . (count($updatedPosts) + 1);
+                }
+                $baseSlug = $slug;
+                $suffix = 2;
+                while (in_array($slug, $usedSlugs, true)) {
+                    $slug = $baseSlug . '-' . $suffix;
+                    $suffix++;
+                }
+                $usedSlugs[] = $slug;
+                $imgUrl = trim($pInput['image_url'] ?? ($blogPage['posts'][$idx]['image'] ?? ''));
+                $fileArray = [
+                    'name'     => $_FILES['blog_image_file']['name'][$idx] ?? '',
+                    'type'     => $_FILES['blog_image_file']['type'][$idx] ?? '',
+                    'tmp_name' => $_FILES['blog_image_file']['tmp_name'][$idx] ?? '',
+                    'error'    => $_FILES['blog_image_file']['error'][$idx] ?? UPLOAD_ERR_NO_FILE,
+                    'size'     => $_FILES['blog_image_file']['size'][$idx] ?? 0,
+                ];
+                $finalImg = handleAdminImageUpload($fileArray, $imgUrl);
+                $existingPost = $blogPage['posts'][$idx] ?? null;
+                $newExcerpt = trim($pInput['excerpt'] ?? '');
+                $newContent = trim($pInput['content'] ?? '');
+                $publishedDate = trim($pInput['date'] ?? date('M d, Y'));
+                $updatedDate   = trim($pInput['updatedDate'] ?? '');
+                if ($existingPost !== null && $updatedDate === ($existingPost['updatedDate'] ?? '')) {
+                    $changed = ($title !== ($existingPost['title'] ?? ''))
+                        || ($newExcerpt !== ($existingPost['excerpt'] ?? ''))
+                        || ($newContent !== ($existingPost['content'] ?? ''))
+                        || ($finalImg !== ($existingPost['image'] ?? ''));
+                    if ($changed) {
+                        $updatedDate = date('M d, Y');
+                    }
+                }
+                $updatedPosts[] = [
+                    'id'              => $slug,
+                    'category'        => trim($pInput['category'] ?? 'General'),
+                    'title'           => $title,
+                    'excerpt'         => $newExcerpt,
+                    'content'         => $newContent,
+                    'image'           => $finalImg,
+                    'author'          => trim($pInput['author'] ?? 'Addymize Editorial'),
+                    'date'            => $publishedDate,
+                    'updatedDate'     => $updatedDate,
+                    'readTime'        => trim($pInput['readTime'] ?? '4 min read'),
+                    'metaTitle'       => trim($pInput['metaTitle'] ?? ''),
+                    'metaKeywords'    => trim($pInput['metaKeywords'] ?? ''),
+                    'metaDescription' => trim($pInput['metaDescription'] ?? ''),
+                ];
+            }
+            $blogPage['posts'] = $updatedPosts;
+        }
+
+        if (saveBlogPageContent($blogPage)) {
+            $flashSuccess = 'Blog banner & SEO settings saved!';
+        } else {
+            $flashError = 'Failed to save Blog settings.';
+        }
+    } elseif ($section === 'page_blog_post_save') {
+        $blogPage = getBlogPageContent();
+        $posts    = array_values($blogPage['posts'] ?? []);
+        $postIdx  = isset($_POST['post_index']) && $_POST['post_index'] !== '' ? (int) $_POST['post_index'] : -1;
+        $title    = trim($_POST['title'] ?? '');
+
+        if ($title === '') {
+            $flashError = 'Article title is required.';
+        } else {
+            $existingPost = ($postIdx >= 0 && isset($posts[$postIdx])) ? $posts[$postIdx] : null;
+            $rawSlug = trim($_POST['id'] ?? '');
+            $source  = $rawSlug !== '' ? $rawSlug : $title;
+            $slug    = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $source), '-'));
+            if ($slug === '') {
+                $slug = 'post-' . (count($posts) + 1);
+            }
+
+            $usedSlugs = [];
+            foreach ($posts as $i => $p) {
+                if ($i !== $postIdx && !empty($p['id'])) {
+                    $usedSlugs[] = $p['id'];
+                }
+            }
+            $baseSlug = $slug;
+            $suffix   = 2;
+            while (in_array($slug, $usedSlugs, true)) {
+                $slug = $baseSlug . '-' . $suffix;
+                $suffix++;
+            }
+
+            $imgUrl   = trim($_POST['image_url'] ?? ($existingPost['image'] ?? ''));
+            $finalImg = handleAdminImageUpload($_FILES['blog_image_file'] ?? [], $imgUrl);
+            if ($finalImg === '') {
+                $finalImg = 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1000&q=80';
+            }
+
+            $newExcerpt    = trim($_POST['excerpt'] ?? '');
+            $newContent    = trim($_POST['content'] ?? '');
+            $publishedDate = trim($_POST['date'] ?? date('M d, Y'));
+            $updatedDate   = trim($_POST['updatedDate'] ?? '');
+
+            if ($existingPost !== null && $updatedDate === ($existingPost['updatedDate'] ?? '')) {
+                $changed = ($title !== ($existingPost['title'] ?? ''))
+                    || ($newExcerpt !== ($existingPost['excerpt'] ?? ''))
+                    || ($newContent !== ($existingPost['content'] ?? ''))
+                    || ($finalImg !== ($existingPost['image'] ?? ''));
+                if ($changed) {
+                    $updatedDate = date('M d, Y');
+                }
+            }
+
+            $postRecord = [
+                'id'              => $slug,
+                'status'          => in_array($_POST['status'] ?? 'published', ['published', 'draft'], true) ? $_POST['status'] : 'published',
+                'category'        => trim($_POST['category'] ?? 'General'),
+                'title'           => $title,
+                'excerpt'         => $newExcerpt,
+                'content'         => $newContent,
+                'image'           => $finalImg,
+                'author'          => trim($_POST['author'] ?? 'Addymize Editorial'),
+                'date'            => $publishedDate !== '' ? $publishedDate : date('M d, Y'),
+                'updatedDate'     => $updatedDate,
+                'readTime'        => trim($_POST['readTime'] ?? '4 min read'),
+                'metaTitle'       => trim($_POST['metaTitle'] ?? ''),
+                'metaKeywords'    => trim($_POST['metaKeywords'] ?? ''),
+                'metaDescription' => trim($_POST['metaDescription'] ?? ''),
+            ];
+
+            if ($existingPost !== null) {
+                $posts[$postIdx] = $postRecord;
+                $msg = $postRecord['status'] === 'draft' ? 'Blog post saved as Draft!' : 'Blog post updated successfully!';
+            } else {
+                array_unshift($posts, $postRecord);
+                $msg = $postRecord['status'] === 'draft' ? 'New blog post saved as Draft!' : 'New blog post published successfully!';
+            }
+
+            $blogPage['posts'] = $posts;
+            if (saveBlogPageContent($blogPage)) {
+                $flashSuccess = $msg;
+            } else {
+                $flashError = 'Failed to save blog post.';
+            }
+        }
+    } elseif ($section === 'page_blog_post_toggle_status') {
+        $blogPage = getBlogPageContent();
+        $posts    = array_values($blogPage['posts'] ?? []);
+        $postIdx  = isset($_POST['post_index']) ? (int) $_POST['post_index'] : -1;
+        if ($postIdx >= 0 && isset($posts[$postIdx])) {
+            $curStatus = strtolower((string) ($posts[$postIdx]['status'] ?? 'published'));
+            $newStatus = $curStatus === 'draft' ? 'published' : 'draft';
+            $posts[$postIdx]['status'] = $newStatus;
+            $blogPage['posts'] = $posts;
+            if (saveBlogPageContent($blogPage)) {
+                $flashSuccess = $newStatus === 'draft' ? 'Post moved to Draft.' : 'Post published live!';
+            } else {
+                $flashError = 'Failed to update post status.';
+            }
+        } else {
+            $flashError = 'Blog post not found.';
+        }
+    } elseif ($section === 'page_blog_post_delete') {
+        $blogPage = getBlogPageContent();
+        $posts    = array_values($blogPage['posts'] ?? []);
+        $postIdx  = isset($_POST['post_index']) ? (int) $_POST['post_index'] : -1;
+        if ($postIdx >= 0 && isset($posts[$postIdx])) {
+            array_splice($posts, $postIdx, 1);
+            $blogPage['posts'] = $posts;
+            if (saveBlogPageContent($blogPage)) {
+                $flashSuccess = 'Blog post deleted successfully!';
+            } else {
+                $flashError = 'Failed to delete blog post.';
+            }
+        } else {
+            $flashError = 'Blog post not found.';
+        }
     } elseif ($section === 'popup_form') {
         $popup = getPopupFormSettings();
         $popup['enabled']       = !empty($_POST['popup_enabled']);
@@ -477,10 +679,156 @@ function processAdminContentPost(array $currentContent): array
         $intRaw = trim($_POST['interests'] ?? '');
         $popup['interests'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $intRaw))));
 
+        $pagesPost = $_POST['enabled_pages'] ?? [];
+        foreach (['home', 'products', 'services', 'about', 'blog', 'blog-post', 'privacy-policy', 'terms-of-service', 'refund-policy'] as $pKey) {
+            $popup['enabledPages'][$pKey] = !empty($pagesPost[$pKey]);
+        }
+
+        $btnsPost = $_POST['enabled_buttons'] ?? [];
+        foreach (['navbarContact', 'heroCta', 'cardCta', 'footerCta'] as $bKey) {
+            $popup['enabledButtons'][$bKey] = !empty($btnsPost[$bKey]);
+        }
+
         if (savePopupFormSettings($popup)) {
             $flashSuccess = 'Popup Form settings updated successfully!';
         } else {
             $flashError = 'Failed to save Popup Form settings.';
+        }
+    } elseif ($section === 'site_footer') {
+        $footer = getFooterSettings();
+        $footer['description']   = trim($_POST['description'] ?? '');
+        $footer['address']       = trim($_POST['address'] ?? '');
+        $footer['mapsUrl']       = trim($_POST['maps_url'] ?? '');
+        $footer['phone']         = trim($_POST['phone'] ?? '');
+        $footer['email']         = trim($_POST['email'] ?? '');
+        $footer['facebook']      = trim($_POST['facebook'] ?? '#');
+        $footer['linkedin']      = trim($_POST['linkedin'] ?? '#');
+        $footer['instagram']     = trim($_POST['instagram'] ?? '#');
+        $footer['productsTitle'] = trim($_POST['products_title'] ?? 'Products');
+        $footer['servicesTitle'] = trim($_POST['services_title'] ?? 'Services');
+        $footer['companyTitle']  = trim($_POST['company_title'] ?? 'Company');
+        $footer['payTitle']      = trim($_POST['pay_title'] ?? 'Payments');
+        $footer['payText']       = trim($_POST['pay_text'] ?? '');
+        $footer['payButtonText'] = trim($_POST['pay_button_text'] ?? 'Pay Now');
+        $footer['payButtonUrl']  = trim($_POST['pay_button_url'] ?? '#get-a-quote');
+        $footer['copyright']     = trim($_POST['copyright'] ?? (APP_NAME . '. All rights reserved.'));
+
+        $parseLinks = static function ($input): array {
+            $out = [];
+            if (is_array($input)) {
+                foreach ($input as $item) {
+                    if (!is_array($item)) {
+                        continue;
+                    }
+                    $label = trim($item['label'] ?? '');
+                    $href  = trim($item['href'] ?? '#');
+                    if ($label !== '') {
+                        $out[] = ['label' => $label, 'href' => $href !== '' ? $href : '#'];
+                    }
+                }
+                return $out;
+            }
+            foreach (preg_split('/\r\n|\r|\n/', trim((string) $input)) as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $parts = explode('|', $line, 2);
+                $label = trim($parts[0] ?? '');
+                $href  = trim($parts[1] ?? '#');
+                if ($label !== '') {
+                    $out[] = ['label' => $label, 'href' => $href !== '' ? $href : '#'];
+                }
+            }
+            return $out;
+        };
+
+        $footer['productsLinks'] = $parseLinks($_POST['products_links'] ?? []);
+        $footer['servicesLinks'] = $parseLinks($_POST['services_links'] ?? []);
+        $footer['companyLinks']  = $parseLinks($_POST['company_links'] ?? []);
+
+        if (saveFooterSettings($footer)) {
+            $flashSuccess = 'Footer settings saved successfully!';
+        } else {
+            $flashError = 'Failed to save Footer settings.';
+        }
+    } elseif ($section === 'legal_policy') {
+        $policyKey = trim($_POST['policy_key'] ?? '');
+        $allowedPolicies = ['privacy-policy', 'terms-of-service', 'refund-policy'];
+        if (!in_array($policyKey, $allowedPolicies, true)) {
+            $flashError = 'Invalid policy page.';
+        } else {
+            $legalPages = getLegalPagesContent();
+            $editorMode = ($_POST['editor_mode'] ?? 'sections') === 'single' ? 'single' : 'sections';
+
+            if ($editorMode === 'single') {
+                $legalPages[$policyKey] = [
+                    'title'    => trim($_POST['title'] ?? ''),
+                    'content'  => trim($_POST['content'] ?? ''),
+                    'intro'    => '',
+                    'sections' => [],
+                ];
+            } else {
+                $sections = [];
+                if (!empty($_POST['sections']) && is_array($_POST['sections'])) {
+                    foreach ($_POST['sections'] as $sec) {
+                        if (!is_array($sec)) {
+                            continue;
+                        }
+                        $heading = trim($sec['heading'] ?? '');
+                        $body    = trim($sec['body'] ?? '');
+                        $listRaw = trim($sec['list'] ?? '');
+                        $listItems = [];
+                        if ($listRaw !== '') {
+                            foreach (preg_split('/\r\n|\r|\n/', $listRaw) as $line) {
+                                $line = trim($line);
+                                if ($line !== '') {
+                                    $listItems[] = $line;
+                                }
+                            }
+                        }
+                        if ($heading === '' && $body === '' && empty($listItems)) {
+                            continue;
+                        }
+                        $entry = [
+                            'heading' => $heading,
+                            'body'    => $body,
+                        ];
+                        if (!empty($listItems)) {
+                            $entry['list'] = $listItems;
+                        }
+                        $sections[] = $entry;
+                    }
+                }
+
+                $legalPages[$policyKey] = [
+                    'title'    => trim($_POST['title'] ?? ''),
+                    'intro'    => trim($_POST['intro'] ?? ''),
+                    'sections' => $sections,
+                ];
+            }
+
+            if (saveLegalPagesContent($legalPages)) {
+                $flashSuccess = 'Policy page saved successfully!';
+            } else {
+                $flashError = 'Failed to save policy page.';
+            }
+        }
+    } elseif ($section === 'payment_settings') {
+        require_once BACKEND_PATH . '/helpers/payments.php';
+        $ps = getPaymentSettings();
+        $ps['razorpayEnabled'] = !empty($_POST['razorpay_enabled']);
+        $ps['mode']            = ($_POST['mode'] ?? 'test') === 'live' ? 'live' : 'test';
+        $ps['businessName']    = trim($_POST['business_name'] ?? APP_NAME);
+        $ps['razorpayKeyId']   = trim($_POST['razorpay_key_id'] ?? '');
+        $newSecret = trim($_POST['razorpay_key_secret'] ?? '');
+        if ($newSecret !== '') {
+            $ps['razorpayKeySecret'] = $newSecret;
+        }
+        if (savePaymentSettings($ps)) {
+            $flashSuccess = 'Razorpay payment settings saved!';
+        } else {
+            $flashError = 'Failed to save payment settings.';
         }
     } elseif ($section === 'site_settings') {
         require_once BACKEND_PATH . '/helpers/mailer.php';
@@ -499,6 +847,13 @@ function processAdminContentPost(array $currentContent): array
             $settings['leadNotifyToEmail'] = implode(', ', $cleanEmails);
         } else {
             $settings['leadNotifyToEmail'] = trim($_POST['lead_notify_to_email'] ?? '');
+        }
+
+        if (isset($_POST['forgot_password_emails']) && is_array($_POST['forgot_password_emails'])) {
+            $cleanForgot = array_values(array_unique(array_filter(array_map('trim', $_POST['forgot_password_emails']))));
+            $settings['forgotPasswordEmails'] = implode(', ', $cleanForgot);
+        } else {
+            $settings['forgotPasswordEmails'] = trim($_POST['forgot_password_emails_text'] ?? '');
         }
 
         $newAppPass = trim($_POST['smtp_app_password'] ?? '');

@@ -9,8 +9,11 @@ define('CONTENT_STORAGE_PATH', BACKEND_PATH . '/storage/home2-content.json');
 define('PRODUCTS_PAGE_STORAGE_PATH', BACKEND_PATH . '/storage/products-page.json');
 define('SERVICES_PAGE_STORAGE_PATH', BACKEND_PATH . '/storage/services-page.json');
 define('ABOUT_PAGE_STORAGE_PATH', BACKEND_PATH . '/storage/about-page.json');
+define('BLOG_PAGE_STORAGE_PATH', BACKEND_PATH . '/storage/blog-page.json');
 define('POPUP_FORM_STORAGE_PATH', BACKEND_PATH . '/storage/popup-form.json');
 define('SITE_SETTINGS_STORAGE_PATH', BACKEND_PATH . '/storage/site-settings.json');
+define('FOOTER_STORAGE_PATH', BACKEND_PATH . '/storage/site-footer.json');
+define('LEGAL_PAGES_STORAGE_PATH', BACKEND_PATH . '/storage/legal-pages.json');
 define('UPLOAD_DIR_PATH', FRONTEND_PATH . '/assets/uploads');
 
 function getDbContentKeyByPath(string $storagePath): string
@@ -20,26 +23,65 @@ function getDbContentKeyByPath(string $storagePath): string
         PRODUCTS_PAGE_STORAGE_PATH => 'products_page',
         SERVICES_PAGE_STORAGE_PATH => 'services_page',
         ABOUT_PAGE_STORAGE_PATH    => 'about_page',
+        BLOG_PAGE_STORAGE_PATH     => 'blog_page',
         POPUP_FORM_STORAGE_PATH    => 'popup_form',
         SITE_SETTINGS_STORAGE_PATH => 'site_settings',
+        FOOTER_STORAGE_PATH        => 'site_footer',
+        LEGAL_PAGES_STORAGE_PATH   => 'legal_pages',
         default                    => md5($storagePath),
     };
 }
 
-function getDbContent(string $key): ?array
+function normalizeAssetPaths(mixed $value): mixed
 {
+    if (is_string($value)) {
+        if (str_starts_with($value, '/AWS-1/frontend/')) {
+            return url(ltrim(substr($value, strlen('/AWS-1')), '/'));
+        }
+        if (str_starts_with($value, '/frontend/')) {
+            return url(ltrim($value, '/'));
+        }
+        return $value;
+    }
+    if (is_array($value)) {
+        foreach ($value as $k => $v) {
+            $value[$k] = normalizeAssetPaths($v);
+        }
+    }
+    return $value;
+}
+
+function &getDbContentCache(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $cache = [];
     $pdo = getDb();
     if (!($pdo instanceof PDO)) {
-        return null;
+        return $cache;
     }
-    $stmt = $pdo->prepare("SELECT `content_json` FROM `site_contents` WHERE `content_key` = :k LIMIT 1");
-    $stmt->execute([':k' => $key]);
-    $raw = $stmt->fetchColumn();
-    if ($raw === false) {
-        return null;
+    try {
+        $stmt = $pdo->query("SELECT `content_key`, `content_json` FROM `site_contents`");
+        if ($stmt) {
+            foreach ($stmt->fetchAll() as $row) {
+                $decoded = json_decode((string) ($row['content_json'] ?? ''), true);
+                if (is_array($decoded)) {
+                    $cache[$row['content_key']] = normalizeAssetPaths($decoded);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        ensureDatabaseSchemaAndSeed($pdo);
     }
-    $decoded = json_decode((string) $raw, true);
-    return is_array($decoded) ? $decoded : null;
+    return $cache;
+}
+
+function getDbContent(string $key): ?array
+{
+    $cache = getDbContentCache();
+    return $cache[$key] ?? null;
 }
 
 function saveDbContent(string $key, array $data): bool
@@ -56,7 +98,12 @@ function saveDbContent(string $key, array $data): bool
         INSERT INTO `site_contents` (`content_key`, `content_json`) VALUES (:k, :j)
         ON DUPLICATE KEY UPDATE `content_json` = VALUES(`content_json`)
     ");
-    return $stmt->execute([':k' => $key, ':j' => $json]);
+    $ok = $stmt->execute([':k' => $key, ':j' => $json]);
+    if ($ok) {
+        $cache = &getDbContentCache();
+        $cache[$key] = $data;
+    }
+    return $ok;
 }
 
 /**
@@ -278,6 +325,27 @@ function saveAboutPageContent(array $data): bool
     return saveJsonPageContent(ABOUT_PAGE_STORAGE_PATH, $data);
 }
 
+function getBlogPageContent(): array
+{
+    return loadJsonPageContent(BLOG_PAGE_STORAGE_PATH, BACKEND_PATH . '/data/blog-page.php');
+}
+
+function isBlogPostPublished(array $post): bool
+{
+    return strtolower((string) ($post['status'] ?? 'published')) !== 'draft';
+}
+
+function getPublishedBlogPosts(?array $blogPageData = null): array
+{
+    $posts = ($blogPageData ?? getBlogPageContent())['posts'] ?? [];
+    return array_values(array_filter($posts, 'isBlogPostPublished'));
+}
+
+function saveBlogPageContent(array $data): bool
+{
+    return saveJsonPageContent(BLOG_PAGE_STORAGE_PATH, $data);
+}
+
 function getPopupFormSettings(): array
 {
     $defaults = [
@@ -287,8 +355,8 @@ function getPopupFormSettings(): array
         'heading'       => "Let's Build Something Great Together",
         'description'   => 'Share your project requirements and our team will reach out within 24 hours with a tailored roadmap & quote.',
         'ctaText'       => 'Send Request',
-        'email'         => 'hello@addymize.com',
-        'phone'         => '+91 98765 43210',
+        'email'         => 'info@addymize.in',
+        'phone'         => '+91 8789414340',
         'highlights'    => [
             '24-Hour Expert Response',
             'Free Strategy & Quote',
@@ -301,6 +369,23 @@ function getPopupFormSettings(): array
             'SEO & Digital Marketing',
             'E-Commerce Solution',
             'Custom Web App',
+        ],
+        'enabledPages' => [
+            'home'             => true,
+            'products'         => true,
+            'services'         => true,
+            'about'            => true,
+            'blog'             => true,
+            'blog-post'        => true,
+            'privacy-policy'   => false,
+            'terms-of-service' => false,
+            'refund-policy'    => false,
+        ],
+        'enabledButtons' => [
+            'navbarContact' => true,
+            'heroCta'       => true,
+            'cardCta'       => true,
+            'footerCta'     => true,
         ],
     ];
 
@@ -335,9 +420,10 @@ function getSiteSettings(): array
         'analyticsHeadCode' => '',
         'customBodyCode'    => '',
         'leadNotifyEnabled' => false,
-        'smtpEmail'         => '',
-        'smtpAppPassword'   => '',
-        'leadNotifyToEmail' => '',
+        'smtpEmail'            => '',
+        'smtpAppPassword'      => '',
+        'leadNotifyToEmail'    => '',
+        'forgotPasswordEmails' => '',
     ];
 
     $dbData = getDbContent('site_settings');
@@ -360,6 +446,78 @@ function getSiteSettings(): array
 function saveSiteSettings(array $data): bool
 {
     return saveJsonPageContent(SITE_SETTINGS_STORAGE_PATH, $data);
+}
+
+function getFooterSettings(): array
+{
+    $defaults = [
+        'description'   => 'At Addymize, we create brands, drive engagement, and transform clicks into profitable business outcomes.',
+        'address'       => '425, 4th Floor Tower B, Logix Technova, Sector 132, Noida',
+        'mapsUrl'       => 'https://www.google.com/maps/search/?api=1&query=425,+4th+Floor+Tower+B,+Logix+Technova,+Sector+132,+Noida',
+        'phone'         => '+91 8789414340',
+        'email'         => 'info@addymize.in',
+        'facebook'      => '#facebook',
+        'linkedin'      => '#linkedin',
+        'instagram'     => '#instagram',
+        'productsTitle' => 'Products',
+        'productsLinks' => [
+            ['label' => 'Addymize CRM', 'href' => '?page=products#crm'],
+            ['label' => 'Addymize HRMS', 'href' => '?page=products#hrms'],
+            ['label' => 'All Products', 'href' => '?page=products'],
+        ],
+        'servicesTitle' => 'Services',
+        'servicesLinks' => [
+            ['label' => 'UI/UX & Brand Design', 'href' => '?page=services'],
+            ['label' => 'Web Development', 'href' => '?page=services'],
+            ['label' => 'SEO & Digital Marketing', 'href' => '?page=services'],
+            ['label' => 'E-Commerce Solutions', 'href' => '?page=services'],
+            ['label' => 'CRM & ERP Integration', 'href' => '?page=services'],
+        ],
+        'companyTitle'  => 'Company',
+        'companyLinks'  => [
+            ['label' => 'Home', 'href' => '?page=home'],
+            ['label' => 'About', 'href' => '?page=about'],
+            ['label' => 'Blog', 'href' => '?page=blog'],
+            ['label' => 'Case Studies', 'href' => '?page=home#case-studies'],
+            ['label' => 'Contact', 'href' => '#get-a-quote'],
+        ],
+        'payTitle'      => 'Payments',
+        'payText'       => 'Quick & secure project or invoice payment.',
+        'payButtonText' => 'Pay Now',
+        'payButtonUrl'  => 'pay',
+        'copyright'     => APP_NAME . '. All rights reserved.',
+    ];
+
+    $dbData = getDbContent('site_footer');
+    if (is_array($dbData)) {
+        return array_merge($defaults, $dbData);
+    }
+
+    if (file_exists(FOOTER_STORAGE_PATH)) {
+        $raw = file_get_contents(FOOTER_STORAGE_PATH);
+        $decoded = json_decode($raw ?: '', true);
+        if (is_array($decoded)) {
+            return array_merge($defaults, $decoded);
+        }
+    }
+
+    saveFooterSettings($defaults);
+    return $defaults;
+}
+
+function saveFooterSettings(array $data): bool
+{
+    return saveJsonPageContent(FOOTER_STORAGE_PATH, $data);
+}
+
+function getLegalPagesContent(): array
+{
+    return loadJsonPageContent(LEGAL_PAGES_STORAGE_PATH, BACKEND_PATH . '/data/legal-pages.php');
+}
+
+function saveLegalPagesContent(array $data): bool
+{
+    return saveJsonPageContent(LEGAL_PAGES_STORAGE_PATH, $data);
 }
 
 function getPublicBaseUrl(): string

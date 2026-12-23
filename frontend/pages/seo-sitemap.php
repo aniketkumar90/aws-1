@@ -11,10 +11,21 @@ $pages = [
     ['loc' => $baseUrl . '/?page=products',         'priority' => '0.9', 'changefreq' => 'weekly'],
     ['loc' => $baseUrl . '/?page=services',         'priority' => '0.9', 'changefreq' => 'weekly'],
     ['loc' => $baseUrl . '/?page=about',            'priority' => '0.8', 'changefreq' => 'monthly'],
+    ['loc' => $baseUrl . '/blog',                   'priority' => '0.8', 'changefreq' => 'weekly'],
     ['loc' => $baseUrl . '/?page=privacy-policy',   'priority' => '0.4', 'changefreq' => 'monthly'],
     ['loc' => $baseUrl . '/?page=terms-of-service', 'priority' => '0.4', 'changefreq' => 'monthly'],
     ['loc' => $baseUrl . '/?page=refund-policy',    'priority' => '0.4', 'changefreq' => 'monthly'],
 ];
+
+foreach (getPublishedBlogPosts() as $bp) {
+    if (!empty($bp['id'])) {
+        $pages[] = [
+            'loc'        => $baseUrl . '/blog/' . urlencode($bp['id']),
+            'priority'   => '0.7',
+            'changefreq' => 'monthly',
+        ];
+    }
+}
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>

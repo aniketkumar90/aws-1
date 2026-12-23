@@ -12,6 +12,7 @@ $orbBottom = $service['orbBottom'] ?? 'from-sky-400/35 via-white/10 to-transpare
 <a
     href="<?= e($service['href']) ?>"
     data-v2-hover-card
+    data-open-popup="<?= e($service['title']) ?>"
     class="group relative overflow-hidden rounded-2xl bg-gradient-to-br <?= e($cardBg) ?> p-6 sm:p-7 min-h-[320px] flex flex-col justify-between border border-white/15 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 [&.is-inview]:shadow-2xl [&.is-inview]:-translate-y-1.5 transition-[transform,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform text-white"
 >
     <!-- Decorative Overlapping Glowing Orb Circles -->

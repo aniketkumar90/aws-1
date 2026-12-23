@@ -1,0 +1,9 @@
+{
+    "razorpayEnabled": true,
+    "mode": "test",
+    "razorpayKeyId": "",
+    "razorpayKeySecret": "admin@123",
+    "businessName": "Addymize Web Solutions",
+    "description": "Project / Invoice Payment",
+    "currency": "INR"
+}

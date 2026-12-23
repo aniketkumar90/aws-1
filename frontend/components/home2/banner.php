@@ -5,11 +5,24 @@
 
 $hero = $hero ?? require BACKEND_PATH . '/data/home2-hero.php';
 $features = $hero['features'] ?? [];
+$bannerThemeClasses = [
+    'sky'     => 'bg-gradient-to-br from-[#6eb2f7] via-[#94c9fc] to-[#d4ebff]',
+    'royal'   => 'bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500',
+    'dark'    => 'bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950',
+    'emerald' => 'bg-gradient-to-br from-emerald-700 via-teal-600 to-sky-500',
+];
+$selectedTheme = $bannerThemeClasses[$hero['bgTheme'] ?? 'sky'] ?? $bannerThemeClasses['sky'];
+$bannerBgImage = trim($hero['bgImage'] ?? '');
 ?>
-<section class="relative overflow-hidden bg-gradient-to-br from-[#6eb2f7] via-[#94c9fc] to-[#d4ebff]">
-    <!-- Soft Atmospheric Radial Glows -->
-    <div class="pointer-events-none absolute -top-24 left-1/3 w-[520px] h-[520px] rounded-full bg-white/30 blur-3xl"></div>
-    <div class="pointer-events-none absolute bottom-0 right-1/4 w-[420px] h-[420px] rounded-full bg-sky-200/50 blur-3xl"></div>
+<section class="relative overflow-hidden <?= $bannerBgImage === '' ? $selectedTheme : 'bg-slate-950' ?>">
+    <?php if ($bannerBgImage !== ''): ?>
+        <img src="<?= e($bannerBgImage) ?>" alt="" class="pointer-events-none absolute inset-0 w-full h-full object-cover">
+        <div class="pointer-events-none absolute inset-0 bg-slate-950/50"></div>
+    <?php else: ?>
+        <!-- Soft Atmospheric Radial Glows -->
+        <div class="pointer-events-none absolute -top-24 left-1/3 w-[520px] h-[520px] rounded-full bg-white/30 blur-3xl"></div>
+        <div class="pointer-events-none absolute bottom-0 right-1/4 w-[420px] h-[420px] rounded-full bg-sky-200/50 blur-3xl"></div>
+    <?php endif; ?>
 
     <div class="relative w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pt-20 sm:pt-24 pb-16 sm:pb-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center min-h-[520px]">
@@ -44,13 +57,43 @@ $features = $hero['features'] ?? [];
             </div>
 
             <!-- Center Column: 3D Glassmorphic Visual Centerpiece -->
-            <div class="order-2 lg:order-none lg:col-span-5 flex items-center justify-center z-10 my-4 lg:my-0 lg:-translate-x-8">
-                <div class="relative w-full max-w-[720px] scale-[1.3] lg:scale-[1.45] flex items-center justify-center">
+            <?php
+            $centerImg = (string) ($hero['centerImage'] ?? '');
+            $isBlocksPreset = str_contains($centerImg, 'hero2-centerpiece-blocks.png');
+            $isLogoPreset   = str_contains($centerImg, 'hero2-centerpiece-logo3d.png');
+            $isCleanPreset  = str_contains($centerImg, 'hero2-centerpiece-clean.png') || $isBlocksPreset || $isLogoPreset;
+            if ($centerImg === '' || (!$isCleanPreset && str_contains($centerImg, 'hero2-centerpiece'))) {
+                $centerImg = url('frontend/assets/images/hero2-centerpiece-clean.png') . '?v=2';
+            } elseif ($isBlocksPreset && !str_contains($centerImg, '?v=4')) {
+                $centerImg = url('frontend/assets/images/hero2-centerpiece-blocks.png') . '?v=4';
+            } elseif ($isLogoPreset && !str_contains($centerImg, '?v=6')) {
+                $centerImg = url('frontend/assets/images/hero2-centerpiece-logo3d.png') . '?v=6';
+            }
+            $centerSizeClass = $isBlocksPreset
+                ? 'max-w-[340px] sm:max-w-[440px] lg:max-w-[540px]'
+                : ($isLogoPreset ? 'max-w-[290px] sm:max-w-[350px] lg:max-w-[400px]' : 'max-w-[276px] sm:max-w-[324px] lg:max-w-[360px]');
+            ?>
+            <div class="order-2 lg:order-none lg:col-span-5 flex items-center justify-center z-10 my-4 lg:my-0 lg:-translate-x-10">
+                <div class="relative w-full <?= $centerSizeClass ?> flex items-center justify-center">
+                    <?php if ($isBlocksPreset): ?>
+                        <!-- Long soft floor shadow cast visibly to the right -->
+                        <span
+                            aria-hidden="true"
+                            class="pointer-events-none absolute -bottom-1 left-[8%] w-[122%] h-12 rounded-full"
+                            style="background: linear-gradient(90deg, rgba(15, 23, 42, 0.40) 0%, rgba(15, 23, 42, 0.30) 32%, rgba(15, 23, 42, 0.18) 60%, rgba(15, 23, 42, 0.08) 82%, rgba(15, 23, 42, 0) 100%); filter: blur(11px); transform: skewX(-52deg);"
+                        ></span>
+                    <?php else: ?>
+                        <span
+                            aria-hidden="true"
+                            class="pointer-events-none absolute -bottom-5 left-[20%] w-[98%] h-9 rounded-full"
+                            style="background: linear-gradient(90deg, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.22) 45%, rgba(15, 23, 42, 0.08) 78%, rgba(15, 23, 42, 0) 100%); filter: blur(11px); transform: skewX(-42deg);"
+                        ></span>
+                    <?php endif; ?>
                     <img
-                        src="<?= e($hero['centerImage']) ?>"
+                        src="<?= e($centerImg) ?>"
                         alt="3D Glassmorphic Digital Innovation"
-                        class="w-full h-auto block pointer-events-none select-none"
-                        style="animation: floatHero2 6s ease-in-out infinite; -webkit-mask-image: radial-gradient(ellipse closest-side, rgba(0,0,0,1) 46%, rgba(0,0,0,0) 76%); mask-image: radial-gradient(ellipse closest-side, rgba(0,0,0,1) 46%, rgba(0,0,0,0) 76%);"
+                        class="relative z-10 w-full h-auto block pointer-events-none select-none drop-shadow-[16px_14px_22px_rgba(15,23,42,0.16)]"
+                        style="animation: floatHero2 6s ease-in-out infinite;"
                     >
                 </div>
             </div>

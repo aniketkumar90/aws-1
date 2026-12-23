@@ -5,7 +5,37 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^admin/?$ index.php?page=admin [L,QSA]
 
+# Clean Blog URLs: /blog and /blog/<slug>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^blog/?$ index.php?page=blog [L,QSA]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^blog/([a-zA-Z0-9_-]+)/?$ index.php?page=blog-post&slug=$1 [L,QSA]
+
+# Clean Payment URL: /pay
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^pay/?$ index.php?page=pay [L,QSA]
+
 # SEO endpoints: /sitemap.xml, /rss.xml, /robots.txt
 RewriteRule ^sitemap\.xml$ index.php?page=sitemap [L,QSA]
 RewriteRule ^rss\.xml$ index.php?page=rss [L,QSA]
 RewriteRule ^robots\.txt$ index.php?page=robots [L,QSA]
+
+# Enable Gzip Compression for faster page transfer
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Browser Caching for static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
